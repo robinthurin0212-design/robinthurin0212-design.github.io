@@ -258,14 +258,14 @@
   function renderDirectionArrows(layer) {
     // Deux sens sur chaque branche des axes colorés, jamais sur les voies du fond.
     const arms = [
-      {place:'Chemin d’Arcins', x:627,y:357,angle:65,road:'D113'},
-      {place:'Chemin d’Arcins', x:680,y:468,angle:65,road:'D113'},
-      {place:'Marie Blachère', x:764,y:672,angle:68,road:'D113'},
-      {place:'Marie Blachère', x:897,y:902,angle:43,road:'D113',
+      {place:'Chemin d’Arcins', x:627,y:357,angle:62,road:'D113'},
+      {place:'Chemin d’Arcins', x:680,y:468,angle:66,road:'D113'},
+      {place:'Marie Blachère', x:798,y:765,angle:79,road:'D113'},
+      {place:'Marie Blachère', x:861,y:870,angle:45,road:'D113',
        forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
        reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
-      {place:'La Seleyre',x:842,y:165,angle:81,road:'D10'},
-      {place:'La Seleyre',x:875,y:350,angle:77,road:'D10'},
+      {place:'La Seleyre',x:845,y:166,angle:81,road:'D10'},
+      {place:'La Seleyre',x:865,y:286,angle:81,road:'D10'},
       {place:'Aire de covoiturage',x:960,y:957,angle:38,road:'D113',
        forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
        reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
@@ -278,12 +278,12 @@
        reverse:'En direction de Latresne : 60 voitures entrées dans Latresne entre 8 h 40 et 8 h 45. Sur les deux sens réunis : 326 voitures de 8 h 21 à 8 h 51.'}
     ];
     arms.forEach(arm => [-1,1].forEach((direction,i) => {
-      const theta=arm.angle*Math.PI/180, offset=i ? 8 : -8;
+      const theta=arm.angle*Math.PI/180, offset=i ? 5.5 : -5.5;
       const x=arm.x-Math.sin(theta)*offset, y=arm.y+Math.cos(theta)*offset;
       const value=direction===1 ? arm.forward : arm.reverse;
       const label=`Comptage ${arm.road} — ${arm.place}, vers le ${direction===1 ? 'sud-est' : 'nord-ouest'}`;
       const g=markerGroup(layer,x,y,label,()=>openPopup({kicker:'Comptage directionnel',title:label,body:value ? `<p>${value}</p><p>Source : Retour terrain Latresne, onglet Comptage.</p>` : '<p>Comptage pour ce sens à renseigner.</p>'},g),'direction-marker');
-      el('path',{d:'M -9 -4 L 1 -4 L 1 -8 L 10 0 L 1 8 L 1 4 L -9 4 Z',transform:`rotate(${arm.angle+(direction===-1?180:0)})`,class:'direction-arrow'},g);
+      el('path',{d:'M -9 -4 L 1 -4 L 1 -8 L 10 0 L 1 8 L 1 4 L -9 4 Z',transform:`rotate(${arm.angle+(direction===-1?180:0)}) scale(.7)`,class:'direction-arrow'},g);
     }));
   }
 
@@ -431,13 +431,16 @@
     const leftX=anchorX-size*Math.cos(angle-.5), leftY=anchorY-size*Math.sin(angle-.5);
     const rightX=anchorX-size*Math.cos(angle+.5), rightY=anchorY-size*Math.sin(angle+.5);
     el('path',{d:`M ${anchorX} ${anchorY} L ${leftX} ${leftY} L ${rightX} ${rightY} Z`,fill:'#f8f7f0'},connector);
-    connector.hidden = false;
+    connector.removeAttribute('hidden');
   }
 
   function closePopup() {
     popup.hidden = true;
     const connector = $('#popup-connector');
-    if (connector) connector.hidden = true;
+    if (connector) {
+      connector.replaceChildren();
+      connector.setAttribute('hidden', '');
+    }
     popup.classList.remove('popup--below');
   }
 
