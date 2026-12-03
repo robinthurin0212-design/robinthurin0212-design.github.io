@@ -486,6 +486,7 @@
     });
     labels.push(...svg.querySelectorAll('.marker-label, .road-label'));
     const rect = node => { const r=node.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom}; };
+    const view=rect(viewport);
     const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-4,t:b.t-4,r:b.r+4,b:b.b+4}});
     const matrix = svg.getScreenCTM();
     cycleDots.forEach(([x,y]) => {
@@ -502,7 +503,8 @@
           const angle=k*2*Math.PI/count;
           const dx=radius*Math.cos(angle)*scale,dy=radius*Math.sin(angle)*scale;
           const box={l:b.l+dx,r:b.r+dx,t:b.t+dy,b:b.b+dy};
-          if(!blocked.some(other=>collides(box,other))) {chosen={dx,dy,box};break;}
+          const visible=box.l>=view.l+4 && box.r<=view.r-4 && box.t>=view.t+4 && box.b<=view.b-4;
+          if(visible && !blocked.some(other=>collides(box,other))) {chosen={dx,dy,box};break;}
         }
       }
       if(chosen){
