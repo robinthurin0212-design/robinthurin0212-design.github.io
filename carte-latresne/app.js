@@ -209,35 +209,26 @@
       t.textContent = item.text;
     });
 
-    // Les lignes du classeur sont comptées par axe ; un même événement peut
-    // figurer sur deux axes et ne doit donc pas être additionné entre eux.
-    const accidentYears = {
-      d113: [[2014,1],[2015,1],[2022,2],[2023,3],[2024,2],[2026,1]],
-      d10: [[2012,1],[2023,1],[2024,1],[2025,2]],
-      d240: [[2017,1]]
-    };
-    const accidentChart = key => {
-      const years = accidentYears[key];
-      const max = Math.max(...years.map(row => row[1]));
-      return `<section class="accident-chart"><h3>Accidents par année à Latresne</h3><p>Nombre de lignes par axe dans le fichier « Accidents Latresne ».</p><div class="chart-bars">${years.map(([year,n]) => `<div class="chart-row"><span>${year}</span><span class="chart-track"><span class="chart-bar" style="width:${n/max*100}%"></span></span><strong>${n}</strong></div>`).join('')}</div><p><a href="https://docs.google.com/spreadsheets/d/1BY_M5EfjzQsbYlOklulo8tkyHGhfZyTX/edit" target="_blank" rel="noopener noreferrer">Source : Accidents Latresne.xlsx</a></p></section>`;
-    };
-    // Sources historiques : chaque valeur est limitée au tronçon et à la période indiqués.
+    const sourceComptage = '<p><a href="https://docs.google.com/document/d/1mKi_tQ0IGwCIGhgpXHdRAqSZUUNJEs37YHNZQm_r36A/edit?tab=t.kuy39nxvto6j" target="_blank" rel="noopener noreferrer">Source : Retour terrain Latresne, onglet Comptage</a></p>';
+    function countChart(title, rows) {
+      const max = Math.max(...rows.map(row => row[1]));
+      return `<section class="accident-chart"><h3>${title}</h3><div class="chart-bars">${rows.map(([label,n]) => `<div class="count-row"><span>${label}</span><span class="chart-track"><span class="chart-bar" style="width:${n/max*100}%"></span></span><strong>${n}</strong></div>`).join('')}</div></section>`;
+    }
     const roadData = {
-      d113: `<p><strong>Trafic observé en juin 2018</strong><br>Environ 30 100 véhicules par jour sur la section étudiée de la D113, dont 3,6 % de poids lourds. Les comptages de la carte ont été réalisés du 12 au 18 juin 2018.</p>
-        ${accidentChart('d113')}
-        
-        <p><a href="https://www.gironde.fr/sites/default/files/2019-11/Dossier%20de%20concertation_Voies-Reservees_RD113.pdf" target="_blank" rel="noopener noreferrer">Source : Département de la Gironde, dossier de concertation 2019, p. 24–25</a></p>`,
-      d10: `<p><strong>Trafic observé en 2018</strong><br>Environ 22 000 véhicules par jour entre Camblanes-et-Meynac et Latresne, dont 3,8 % de poids lourds. Cette donnée concerne le tronçon au sud de la D113, pas toute la D10 ni la route de Bordeaux.</p>
-        ${accidentChart('d10')}
-        
-        <p><a href="https://www.gironde.fr/sites/default/files/2019-11/Dossier%20de%20concertation_Voies-Reservees_RD113.pdf" target="_blank" rel="noopener noreferrer">Source : Département de la Gironde, dossier de concertation 2019, p. 24–25</a></p>`,
-      d240: `<p><strong>Trafic de référence figurant dans un document de 2016</strong><br>7 820 véhicules par jour en moyenne annuelle (TMJA), dont 3 % de poids lourds, sur la D240 à Cénac, à partir de la sortie de Latresne. La date du comptage n’est pas précisée.</p>
-        ${accidentChart('d240')}
-        
-        <p><a href="https://www.gironde.gouv.fr/contenu/telechargement/29993/214938/file/ClassSonor_Cenac.pdf" target="_blank" rel="noopener noreferrer">Source trafic : Préfecture de la Gironde, classement sonore de Cénac, 2016, p. 2</a></p>
-        `
+      d113: countChart('D113 · Marie Blachère et aire de covoiturage · 17 h 16–17 h 55', [
+        ['Marie Blachère → aire de covoiturage',812], ['Aire de covoiturage → Marie Blachère',505]
+      ]) + countChart('D113 · rond-point ZI des Augustins · 30 minutes', [
+        ['Bordeaux → Latresne',647], ['Latresne → Bordeaux',457]
+      ]) + sourceComptage,
+      d10: countChart('D10 · aire de covoiturage · 17 h 30–18 h 30', [
+        ['Vers Camblanes-et-Meynac',464], ['Depuis Camblanes-et-Meynac',263]
+      ]) + countChart('D10 · aire de covoiturage · 18 h–18 h 30', [
+        ['Vers Latresne',252], ['Sorties de Latresne',216]
+      ]) + sourceComptage,
+      d240: countChart('D240 · route de Cénac · deux périodes de cinq minutes', [
+        ['Entrées à Latresne · 8 h 40–8 h 45',60], ['Sorties de Latresne · 8 h 46–8 h 51',24]
+      ]) + '<p>Les deux comptages portent sur des créneaux différents. De 8 h 21 à 8 h 51, 326 voitures ont été dénombrées dans les deux sens réunis.</p>' + sourceComptage
     };
-
     roadStatsPoints.forEach(item => {
       const {x,y} = item;
       const g = markerGroup(layer, x, y, `Statistiques ${item.name}`, () => openPopup({
@@ -265,15 +256,15 @@
        forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
        reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
       {place:'La Seleyre',x:845,y:166,angle:81,road:'D10'},
-      {place:'La Seleyre',x:865,y:286,angle:81,road:'D10'},
+      {place:'La Seleyre',x:875,y:350,angle:81,road:'D10'},
       {place:'Aire de covoiturage',x:960,y:957,angle:38,road:'D113',
        forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
        reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
       {place:'Aire de covoiturage',x:1017,y:920,angle:96,road:'D10'},
-      {place:'Aire de covoiturage',x:1055,y:1047,angle:62,road:'D10',
+      {place:'Aire de covoiturage',x:1068,y:1071,angle:62,road:'D10',
        forward:'Vers Camblanes-et-Meynac : 464 de 17 h 30 à 18 h 30. Sorties de Latresne : 216 de 18 h à 18 h 30.',
        reverse:'Depuis Camblanes : 263 de 17 h 30 à 18 h 30. Vers Latresne : 252 de 18 h à 18 h 30.'},
-      {place:'Route de Cénac — Aérocampus',x:1119,y:931,angle:19,road:'D240',
+      {place:'Route de Cénac — Aérocampus',x:1070,y:914,angle:19,road:'D240',
        forward:'En direction de Cénac : 24 voitures sorties de Latresne entre 8 h 46 et 8 h 51. Sur les deux sens réunis : 326 voitures de 8 h 21 à 8 h 51.',
        reverse:'En direction de Latresne : 60 voitures entrées dans Latresne entre 8 h 40 et 8 h 45. Sur les deux sens réunis : 326 voitures de 8 h 21 à 8 h 51.'}
     ];
@@ -283,7 +274,12 @@
       const value=direction===1 ? arm.forward : arm.reverse;
       const label=`Comptage ${arm.road} — ${arm.place}, vers le ${direction===1 ? 'sud-est' : 'nord-ouest'}`;
       const g=markerGroup(layer,x,y,label,()=>openPopup({kicker:'Comptage directionnel',title:label,body:value ? `<p>${value}</p><p>Source : Retour terrain Latresne, onglet Comptage.</p>` : '<p>Comptage pour ce sens à renseigner.</p>'},g),'direction-marker');
-      el('path',{d:'M -9 -4 L 1 -4 L 1 -8 L 10 0 L 1 8 L 1 4 L -9 4 Z',transform:`rotate(${arm.angle+(direction===-1?180:0)}) scale(.7)`,class:'direction-arrow'},g);
+      // Dessiner les coordonnées tournées directement : le style des marqueurs
+      // désactive les transformations CSS des descendants.
+      const a=theta+(direction===-1?Math.PI:0), c=Math.cos(a), sn=Math.sin(a);
+      const coords=[[-9,-4],[1,-4],[1,-8],[10,0],[1,8],[1,4],[-9,4]]
+        .map(([px,py])=>[(px*c-py*sn)*.7,(px*sn+py*c)*.7]);
+      el('path',{d:coords.map(([px,py],j)=>`${j?'L':'M'} ${px} ${py}`).join(' ')+' Z',class:'direction-arrow'},g);
     }));
   }
 
@@ -476,7 +472,7 @@
 
 
   // Déplace seulement les étiquettes : les coordonnées des points restent fixes.
-  function arrangeMapLabels() {
+  function arrangeMapLabels(cycleDots = []) {
     const svg = document.querySelector('#map-overlay');
     const scale = Math.abs(svg.getScreenCTM().a);
     if (!scale) return;
@@ -490,7 +486,12 @@
     });
     labels.push(...svg.querySelectorAll('.marker-label, .road-label'));
     const rect = node => { const r=node.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom}; };
-    const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core')].map(n=>{let b=rect(n);return {l:b.l-5,t:b.t-5,r:b.r+5,b:b.b+5}});
+    const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-4,t:b.t-4,r:b.r+4,b:b.b+4}});
+    const matrix = svg.getScreenCTM();
+    cycleDots.forEach(([x,y]) => {
+      const p=new DOMPoint(x,y).matrixTransform(matrix), pad=6*scale;
+      blocked.push({l:p.x-pad,t:p.y-pad,r:p.x+pad,b:p.y+pad});
+    });
     const collides=(a,b)=>a.l<b.r+3 && a.r>b.l-3 && a.t<b.b+3 && a.b>b.t-3;
     for (const item of labels) {
       const b=rect(item); if(!b.r || b.r===b.l) continue;
@@ -504,7 +505,19 @@
           if(!blocked.some(other=>collides(box,other))) {chosen={dx,dy,box};break;}
         }
       }
-      if(chosen){const before=item.getAttribute('transform')||'';item.setAttribute('transform',before+' translate('+(chosen.dx/scale)+' '+(chosen.dy/scale)+')');blocked.push(chosen.box);}
+      if(chosen){
+        const dx=chosen.dx/scale, dy=chosen.dy/scale;
+        if(item.classList.contains('label-placement')) {
+          item.querySelectorAll('text').forEach(t => { t.setAttribute('x',Number(t.getAttribute('x')||0)+dx); t.setAttribute('y',Number(t.getAttribute('y')||0)+dy); });
+        } else if(item.matches('text')) {
+          item.setAttribute('x',Number(item.getAttribute('x')||0)+dx);
+          item.setAttribute('y',Number(item.getAttribute('y')||0)+dy);
+        } else {
+          const before=item.getAttribute('transform')||'';
+          item.setAttribute('transform',before+' translate('+dx+' '+dy+')');
+        }
+        blocked.push(chosen.box);
+      }
       else blocked.push(b);
     }
   }
@@ -587,6 +600,15 @@
 
   window.addEventListener('resize', fitView);
   if (window.innerWidth <= 820) panel.classList.remove('is-open');
-  requestAnimationFrame(fitView);
+  requestAnimationFrame(() => {
+    fitView();
+    Promise.all([
+      document.fonts.ready,
+      fetch('./assets/pistes-cyclables.svg').then(r=>r.ok?r.text():'').catch(()=>'')
+    ]).then(([,markup]) => {
+      const dots=[...markup.matchAll(/M\s*([\d.]+),([\d.]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);
+      arrangeMapLabels(dots);
+    });
+  });
 })();
 
