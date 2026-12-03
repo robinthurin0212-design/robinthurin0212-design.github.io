@@ -223,6 +223,7 @@ h1 span { color: #50605d; font-weight: 400; }
 .accident-chart h3 { margin: 16px 0 5px; font-size: 16px; }
 .chart-bars { display: grid; gap: 6px; margin: 12px 0; }
 .chart-row { display: grid; grid-template-columns: 40px 1fr 22px; align-items: center; gap: 8px; font-size: 13px; }
+.count-row { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(50px, 1fr) 35px; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0; }
 .chart-track { height: 11px; background: #e1e8e4; border-radius: 8px; overflow: hidden; }
 .chart-bar { display: block; height: 100%; background: #b74138; border-radius: 8px; }
 .popup::after { display: none; }
