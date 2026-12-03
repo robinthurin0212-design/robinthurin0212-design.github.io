@@ -210,24 +210,20 @@
     });
 
     const sourceComptage = '<p><a href="https://docs.google.com/document/d/1mKi_tQ0IGwCIGhgpXHdRAqSZUUNJEs37YHNZQm_r36A/edit?tab=t.kuy39nxvto6j" target="_blank" rel="noopener noreferrer">Source : Retour terrain Latresne, onglet Comptage</a></p>';
-    function countChart(title, rows) {
+    function countChart(title, rows, unit) {
       const max = Math.max(...rows.map(row => row[1]));
-      return `<section class="accident-chart"><h3>${title}</h3><div class="chart-bars">${rows.map(([label,n]) => `<div class="count-row"><span>${label}</span><span class="chart-track"><span class="chart-bar" style="width:${n/max*100}%"></span></span><strong>${n}</strong></div>`).join('')}</div></section>`;
+      return `<section class="accident-chart"><h3>${title}</h3><div class="chart-bars">${rows.map(([label,n]) => `<div class="count-row"><span>${label}</span><span class="chart-track"><span class="chart-bar" style="width:${n/max*100}%"></span></span><strong>${String(n).replace('.',',')}${unit}</strong></div>`).join('')}</div></section>`;
     }
     const roadData = {
-      d113: countChart('D113 · Marie Blachère et aire de covoiturage · 17 h 16–17 h 55', [
-        ['Marie Blachère → aire de covoiturage',812], ['Aire de covoiturage → Marie Blachère',505]
-      ]) + countChart('D113 · rond-point ZI des Augustins · 30 minutes', [
-        ['Bordeaux → Latresne',647], ['Latresne → Bordeaux',457]
-      ]) + sourceComptage,
-      d10: countChart('D10 · aire de covoiturage · 17 h 30–18 h 30', [
-        ['Vers Camblanes-et-Meynac',464], ['Depuis Camblanes-et-Meynac',263]
-      ]) + countChart('D10 · aire de covoiturage · 18 h–18 h 30', [
-        ['Vers Latresne',252], ['Sorties de Latresne',216]
-      ]) + sourceComptage,
-      d240: countChart('D240 · route de Cénac · deux périodes de cinq minutes', [
-        ['Entrées à Latresne · 8 h 40–8 h 45',60], ['Sorties de Latresne · 8 h 46–8 h 51',24]
-      ]) + '<p>Les deux comptages portent sur des créneaux différents. De 8 h 21 à 8 h 51, 326 voitures ont été dénombrées dans les deux sens réunis.</p>' + sourceComptage
+      d113: '<p>Répartition des véhicules comptés entre Marie Blachère et l’aire de covoiturage de 17 h 16 à 17 h 55 : 1 317 véhicules dans les deux sens.</p>' +
+        countChart('Part des flux observés par direction', [['Vers l’aire de covoiturage',61.7], ['Vers Marie Blachère',38.3]], ' %') +
+        '<p>Au rond-point de la ZI des Augustins, sur un autre créneau de 30 minutes, le sens Bordeaux → Latresne représente 58,6 % des 1 104 passages comptés.</p>' + sourceComptage,
+      d10: '<p>Répartition des flux à l’aire de covoiturage de 17 h 30 à 18 h 30 : 727 véhicules dans les deux sens.</p>' +
+        countChart('Part des flux observés par direction', [['Vers Camblanes-et-Meynac',63.8], ['Depuis Camblanes-et-Meynac',36.2]], ' %') +
+        '<p>Sur le créneau distinct de 18 h à 18 h 30, les 468 passages se répartissent à 53,8 % vers Latresne et 46,2 % en sortie de Latresne.</p>' + sourceComptage,
+      d240: '<p>Route de Cénac : moyenne observée par minute sur deux créneaux distincts de cinq minutes.</p>' +
+        countChart('Cadence moyenne observée', [['Entrées · 8 h 40–8 h 45',12], ['Sorties · 8 h 46–8 h 51',4.8]], ' /min') +
+        '<p>Ces deux sens ont été observés à des horaires différents : ils ne constituent pas une répartition simultanée du trafic. Entre 8 h 21 et 8 h 51, la moyenne des deux sens réunis était de 10,9 véhicules par minute.</p>' + sourceComptage
     };
     roadStatsPoints.forEach(item => {
       const {x,y} = item;
@@ -251,15 +247,11 @@
     const arms = [
       {place:'Chemin d’Arcins', x:627,y:357,angle:62,road:'D113'},
       {place:'Chemin d’Arcins', x:680,y:468,angle:66,road:'D113'},
-      {place:'Marie Blachère', x:798,y:765,angle:79,road:'D113'},
       {place:'Marie Blachère', x:861,y:870,angle:45,road:'D113',
        forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
        reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
       {place:'La Seleyre',x:845,y:166,angle:81,road:'D10'},
       {place:'La Seleyre',x:875,y:350,angle:81,road:'D10'},
-      {place:'Aire de covoiturage',x:960,y:957,angle:38,road:'D113',
-       forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
-       reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
       {place:'Aire de covoiturage',x:1017,y:920,angle:96,road:'D10'},
       {place:'Aire de covoiturage',x:1068,y:1071,angle:62,road:'D10',
        forward:'Vers Camblanes-et-Meynac : 464 de 17 h 30 à 18 h 30. Sorties de Latresne : 216 de 18 h à 18 h 30.',
@@ -339,6 +331,17 @@
       }
       if (location.name === 'Rond-point du chemin d’Arcins' || location.name === 'Rond-point de la Seleyre') {
         points[0].body += `<figure class="popup-photo"><img src="./assets/aire-covoiturage-choisie.webp" alt="Illustration du pôle sud utilisée comme référence pour les aménagements en bois" loading="eager"><figcaption>Référence visuelle : projet de l’aire de covoiturage au sud, à adapter au site retenu au nord.</figcaption></figure>`;
+        points[0].body += `<h3>Des exemples près de Bordeaux</h3>
+          <p><strong>Léognan — une convention avec un propriétaire privé.</strong> En 2024, le conseil municipal a autorisé une convention pour aménager et ouvrir aux piétons et cyclistes un chemin appartenant à un propriétaire viticole, qui reste propriétaire du terrain. La délibération prévoit l’aménagement : elle ne suffit pas à confirmer sa réalisation. <a href="https://politique.pappers.fr/commune/document/961b700479cfa8da18a612349a6b31b2" target="_blank" rel="noopener noreferrer">Délibération du 19 juin 2024</a>.</p>
+          <p><strong>Le Teich — une acquisition amiable.</strong> Pour un projet de piste rue des Pins, la commune a approuvé en 2026 l’achat d’une parcelle privée de 180 m², avec accord écrit des propriétaires, pour 1 800 €. La délibération approuve l’achat ; elle ne prouve pas l’achèvement de la piste. <a href="https://politique.pappers.fr/commune/document/a3adcc551f1f8df6210e95f264583d91" target="_blank" rel="noopener noreferrer">Conseil municipal du 1er octobre 2026</a>.</p>
+          <h3>Quels moyens pour Latresne ?</h3>
+          <p>Comme à Léognan, une convention de mise à disposition pourrait permettre un usage public tout en conservant la propriété privée. Elle devrait préciser la surface, la durée, les accès, les travaux, l’entretien, l’assurance et les conditions de fin. Un bail ou un achat amiable, comme au Teich, sont d’autres possibilités à étudier avec les propriétaires et la collectivité compétente.</p>
+          <p>En dernier recours, l’expropriation ne serait envisageable que si ses conditions légales sont remplies : utilité publique reconnue après enquête, procédure parcellaire et indemnité juste et préalable. Elle n’est pas automatique et serait une procédure plus longue et contraignante. <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000029733580" target="_blank" rel="noopener noreferrer">Code de l’expropriation, article L1</a>.</p>`;
+        if (location.name === 'Rond-point du chemin d’Arcins') {
+          points[0].body += `<p><strong>Application à Arcins.</strong> Une discussion avec le propriétaire permettrait d’examiner un accord ou une acquisition. La difficulté est potentiellement importante : il faut vérifier le zonage, l’inondabilité, les contraintes écologiques, les accès et les effets d’une artificialisation éventuelle. Une convention foncière ne remplace pas les autorisations nécessaires. Le terrain exact et sa faisabilité restent à confirmer.</p>`;
+        } else {
+          points[0].body += `<p><strong>Application à La Seleyre.</strong> Une convention de partage du parking commercial pourrait, sous réserve d’accord, réserver des places et permettre des équipements sans acquérir le terrain. L’utilisation d’un espace déjà aménagé peut limiter les travaux, mais il faut vérifier les droits du propriétaire, les besoins des commerces, les horaires, la sécurité, l’accessibilité et les autorisations. L’accord et la faisabilité restent à confirmer.</p>`;
+        }
       }
       points.forEach(point => {
         const label = `${location.name} — ${point.type}`;
