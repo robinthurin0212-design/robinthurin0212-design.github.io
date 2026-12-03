@@ -215,7 +215,7 @@
       return `<section class="accident-chart"><h3>${title}</h3><div class="chart-bars">${rows.map(([label,n]) => `<div class="count-row"><span>${label}</span><span class="chart-track"><span class="chart-bar" style="width:${n/max*100}%"></span></span><strong>${String(n).replace('.',',')}${unit}</strong></div>`).join('')}</div></section>`;
     }
     const roadData = {
-      d113: '<p>Répartition des véhicules comptés entre Marie Blachère et l’aire de covoiturage de 17 h 16 à 17 h 55 : 1 317 véhicules dans les deux sens.</p>' +
+      d113: '<p>Répartition des véhicules comptés entre Marie Blachère et l’aire de covoiturage : 1 013 véhicules dans les deux sens sur 30 minutes de comptage, entre 17 h 16 et 17 h 55.</p>' +
         countChart('Part des flux observés par direction', [['Vers l’aire de covoiturage',61.7], ['Vers Marie Blachère',38.3]], ' %') +
         '<p>Au rond-point de la ZI des Augustins, sur un autre créneau de 30 minutes, le sens Bordeaux → Latresne représente 58,6 % des 1 104 passages comptés.</p>' + sourceComptage,
       d10: '<p>Répartition des flux à l’aire de covoiturage de 17 h 30 à 18 h 30 : 727 véhicules dans les deux sens.</p>' +
@@ -245,14 +245,20 @@
   function renderDirectionArrows(layer) {
     // Deux sens sur chaque branche des axes colorés, jamais sur les voies du fond.
     const arms = [
-      {place:'Chemin d’Arcins', x:627,y:357,angle:62,road:'D113'},
-      {place:'Chemin d’Arcins', x:680,y:468,angle:66,road:'D113'},
+      {place:'Chemin d’Arcins', x:627,y:357,angle:62,road:'D113',
+       forward:'D113, Bordeaux vers Latresne : 647 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.',
+       reverse:'D113, Latresne vers Bordeaux : 457 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.'},
+      {place:'Chemin d’Arcins', x:680,y:468,angle:66,road:'D113',
+       forward:'D113, Bordeaux vers Latresne : 647 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.',
+       reverse:'D113, Latresne vers Bordeaux : 457 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.'},
       {place:'Marie Blachère', x:861,y:870,angle:45,road:'D113',
-       forward:'Marie Blachère vers l’aire de covoiturage : 812 véhicules de 17 h 16 à 17 h 55 ; 625 sur 30 minutes.',
-       reverse:'Aire de covoiturage vers Marie Blachère : 505 véhicules de 17 h 16 à 17 h 55 ; 388 sur 30 minutes.'},
+       forward:'Marie Blachère vers l’aire de covoiturage : 625 véhicules en 30 minutes de comptage, entre 17 h 16 et 17 h 55.',
+       reverse:'Aire de covoiturage vers Marie Blachère : 388 véhicules en 30 minutes de comptage, entre 17 h 16 et 17 h 55.'},
       {place:'La Seleyre',x:845,y:166,angle:81,road:'D10'},
       {place:'La Seleyre',x:875,y:350,angle:81,road:'D10'},
-      {place:'Aire de covoiturage',x:1017,y:920,angle:96,road:'D10'},
+      {place:'Aire de covoiturage',x:1017,y:920,angle:96,road:'D10',
+       forward:'Au niveau de l’aire de covoiturage, le comptage sur la D10 indique 216 sorties de Latresne entre 18 h et 18 h 30 et 464 passages vers Camblanes-et-Meynac entre 17 h 30 et 18 h 30.',
+       reverse:'Au niveau de l’aire de covoiturage, le comptage sur la D10 indique 252 passages vers Latresne entre 18 h et 18 h 30 et 263 sorties de Camblanes entre 17 h 30 et 18 h 30.'},
       {place:'Aire de covoiturage',x:1068,y:1071,angle:62,road:'D10',
        forward:'Vers Camblanes-et-Meynac : 464 de 17 h 30 à 18 h 30. Sorties de Latresne : 216 de 18 h à 18 h 30.',
        reverse:'Depuis Camblanes : 263 de 17 h 30 à 18 h 30. Vers Latresne : 252 de 18 h à 18 h 30.'},
