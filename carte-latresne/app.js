@@ -36,14 +36,14 @@
   // Mobilités. L'aire de covoiturage est représentée plus bas par ses deux
   // points de diagnostic et de solution, sans doublon d'arrêt blanc.
   const busStops = [
-    {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474','4782','R474'], labelDx:18, labelY:-22},
-    {name:'La Seleyre', x:871, y:322, lines:['481','4881','R481'], labelDx:18, labelY:-22},
-    {name:'Chemin de Coulon', x:890, y:420, lines:['481','R481'], labelDx:18, labelY:-17},
-    {name:'Les Carrières', x:918, y:591, lines:['481','R481'], labelDx:18, labelY:-18},
-    {name:'Rond-point du 5 Décembre', x:956, y:742, lines:['481','R481'], labelDx:18, labelY:-24, labelAnchor:'start'},
-    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481','R481'], labelDx:-22, labelY:-34, labelAnchor:'end'},
+    {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474','4782'], labelDx:18, labelY:-22},
+    {name:'La Seleyre', x:871, y:322, lines:['481','4881'], labelDx:18, labelY:-22},
+    {name:'Chemin de Coulon', x:890, y:420, lines:['481'], labelDx:18, labelY:-17},
+    {name:'Les Carrières', x:918, y:591, lines:['481'], labelDx:18, labelY:-18},
+    {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], labelDx:18, labelY:-24, labelAnchor:'start'},
+    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:-22, labelY:-34, labelAnchor:'end'},
     // Ces trois arrêts sont calés visuellement sur les repères du fond fourni.
-    {name:'Aérocampus', x:1002, y:843, lines:['481','R481'], labelDx:20, labelY:5},
+    {name:'Aérocampus', x:1028, y:888, lines:['481'], labelDx:20, labelY:5},
     {name:'Arcins', x:640, y:380, lines:['4881'], labelDx:18, labelY:-20},
     {name:'Collège Camille Claudel', x:1097, y:765, lines:['4881'], school:true, labelDx:18, labelY:-20}
   ];
@@ -73,15 +73,15 @@
       y:806,
       className:'issue-core',
       labelX:-24,
-      labelY:5,
+      labelY:-26,
       labelAnchor:'end',
       kicker:'Problématique / diagnostic',
       body:'<p><strong>Timelapse</strong></p><p>Emplacement réservé. La vidéo sera intégrée dès sa réception.</p>'
     },
     {
       name:'Mairie',
-      x:987,
-      y:808,
+      x:974,
+      y:833,
       className:'quote-core',
       labelX:18,
       labelY:5,
@@ -183,7 +183,7 @@
       'C 659 1015 680 1082 700 1160'
     ].join(' ');
     el('path', {d:rightBank, class:'garonne-bank-line'}, layer);
-    const label = el('text', {x:500, y:610, class:'garonne-label', transform:'rotate(78 500 610)', 'text-anchor':'middle'}, layer);
+    const label = el('text', {x:548, y:880, class:'garonne-label', transform:'rotate(78 548 880)', 'text-anchor':'middle'}, layer);
     label.textContent = 'La Garonne';
   }
 
@@ -238,7 +238,7 @@
       const icon = el('text', {x:0, y:5, class:'road-stat-icon', 'text-anchor':'middle', 'aria-hidden':'true'}, g);
       icon.textContent = 'i';
     });
-    renderDirectionArrows(layer);
+
   }
 
   function renderDirectionArrows(layer) {
@@ -531,6 +531,8 @@
 
   renderWater();
   renderRoads();
+  const addedCycleDots = [[905,490],[907,502],[909,514],[911,526],[912,538],[914,550],[916,562],[918,574]];
+  addedCycleDots.forEach(([x,y]) => el('circle', {cx:x,cy:y,r:3.5,fill:'#78f239',stroke:'#2a6023','stroke-width':1.6,'pointer-events':'none'}, $('#cycle-layer')));
   renderBus();
   renderSpecialPoints();
 
@@ -614,7 +616,7 @@
       fetch('./assets/pistes-cyclables.svg').then(r=>r.ok?r.text():'').catch(()=>'')
     ]).then(([,markup]) => {
       const dots=[...markup.matchAll(/M\s*([\d.]+),([\d.]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);
-      arrangeMapLabels(dots);
+      arrangeMapLabels(dots.concat(addedCycleDots));
     });
   });
 })();
