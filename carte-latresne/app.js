@@ -51,14 +51,13 @@
   // Arrêts TBM visibles dans le cadrage de Bouliac. Ils sont distingués des
   // cars régionaux et ne sont volontairement pas interactifs.
   const tbmStops = [
-    {name:'Le Marais', lat:44.81297, lon:-0.50703, lines:['S5'], labelDx:18, labelY:20},
-    {name:'Route de Latresne', x:859, y:278, lines:['S5'], labelDx:-18, labelY:-17, labelAnchor:'end'}
+    {name:'Le Marais', lat:44.81297, lon:-0.50703, lines:['S5'], labelDx:18, labelY:20}
   ];
 
   const specialLocations = [
     {name:'Aire de covoiturage', x:1007, y:983},
-    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:-26, labelY:32, labelAnchor:'end'},
-    {name:'Rond-point de la Seleyre', x:852, y:224, labelDx:0, labelY:-24, labelAnchor:'middle'}
+    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:-26, labelY:5, labelAnchor:'end'},
+    {name:'Rond-point de la Seleyre', x:852, y:224, labelDx:-26, labelY:5, labelAnchor:'end'}
   ];
 
   const roadStatsPoints = [
@@ -482,7 +481,7 @@
     const svg = document.querySelector('#map-overlay');
     const scale = Math.abs(svg.getScreenCTM().a);
     if (!scale) return;
-    const labels = [];
+    const labels = [...svg.querySelectorAll('#future-layer > .marker-label')];
     svg.querySelectorAll('.stop-marker').forEach(g => {
       const texts = [...g.querySelectorAll('text')];
       if (!texts.length) return;
@@ -490,7 +489,7 @@
       texts.forEach(t => wrapper.appendChild(t));
       labels.push(wrapper);
     });
-    labels.push(...svg.querySelectorAll('.marker-label, .road-label'));
+    labels.push(...svg.querySelectorAll('#future-layer .interactive-marker .marker-label, .road-label'));
     const rect = node => { const r=node.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom}; };
     const view=rect(viewport);
     const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-4,t:b.t-4,r:b.r+4,b:b.b+4}});
