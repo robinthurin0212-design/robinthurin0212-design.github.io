@@ -7,6 +7,21 @@
   <meta name="description" content="Carte interactive des mobilités extérieures de Latresne : axes routiers, cars régionaux, piste cyclable et lieux repères.">
   <title>Latresne · Mobilités extérieures</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=20261203a">
+  <style>
+    .guide-section { padding-bottom: 0; }
+    .guide summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; padding:13px 15px; border:1px solid rgba(37,59,55,.2); border-radius:10px; background:#f7f8f3; color:#253b37; font-weight:750; font-size:14px; list-style:none; }
+    .guide summary::-webkit-details-marker { display:none; }
+    .guide summary span { font-size:19px; line-height:1; }
+    .guide[open] summary span { transform:rotate(180deg); }
+    .guide-bubble { position:relative; margin:11px 0 0; padding:12px 14px; border-radius:10px; color:#30413d; background:#fff; box-shadow:0 6px 20px rgba(20,40,33,.12); font-size:13px; line-height:1.55; }
+    .guide-bubble::before { content:""; position:absolute; top:-7px; left:25px; border-left:8px solid transparent; border-right:8px solid transparent; border-bottom:8px solid #fff; }
+    .guide-bubble p { margin:0 0 10px; }.guide-bubble p:last-child { margin-bottom:0; }
+    .map-credits p { color:#52605d; font-size:12px; line-height:1.5; }
+    .credit-logos { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:12px; }
+    .credit-logos img { width:48%; max-width:125px; max-height:72px; object-fit:contain; }
+    .credit-place { display:flex; flex-direction:column; color:#253b37; font-size:15px; }
+    .credit-place small { font-size:10px; color:#66716b; }
+  </style>
 </head>
 <body>
   <main class="app">
@@ -16,6 +31,18 @@
         <h1>Mobilités extérieures<br><span>de Latresne</span></h1>
         <p class="intro">Explorez les axes routiers et les points d’analyse. Les arrêts de car sont indiqués à titre de repère.</p>
       </div>
+
+      <section class="panel-section guide-section" aria-label="Mode d'emploi">
+        <details class="guide">
+          <summary>Comment utiliser la carte <span aria-hidden="true">⌄</span></summary>
+          <div class="guide-bubble">
+            <p><strong>Se déplacer :</strong> faites glisser la carte ; utilisez la molette ou les boutons + et − pour zoomer. La maison recentre la carte.</p>
+            <p><strong>Explorer les points :</strong> cliquez sur les points rouges pour les diagnostics, verts pour les solutions et violets pour les verbatims. Fermez la bulle avec la croix ou cliquez ailleurs.</p>
+            <p><strong>Consulter les chiffres :</strong> les flèches indiquent un sens de circulation et s’ouvrent sur le comptage correspondant ; les icônes « i » donnent des données par route. Faites défiler le contenu des bulles si nécessaire.</p>
+            <p><strong>Choisir les informations :</strong> les cases « Afficher » masquent ou affichent les axes, la piste cyclable superposée et les arrêts. Le tracé de piste intégré au fond reste visible. Les arrêts de car et de bus servent de repères.</p>
+          </div>
+        </details>
+      </section>
 
       <section class="panel-section"><a href="./statistiques.html" style="display:block;background:#253b37;color:#fff;text-decoration:none;padding:13px 15px;border-radius:10px;font-weight:750;font-size:14px;text-align:center;">Statistiques des mobilités</a></section>
 
@@ -36,6 +63,15 @@
           <span class="line-swatch water"></span><span>Garonne</span>
           <span class="dot-swatch bus-stop"></span><span>Arrêt de car régional</span>
           <span class="dot-swatch tbm-stop"></span><span>Arrêt TBM de Bouliac</span>
+        </div>
+      </section>
+
+      <section class="panel-section map-credits" aria-labelledby="credits-title">
+        <h2 id="credits-title">Crédits</h2>
+        <p>Étude des mobilités extérieures à Latresne · Travail universitaire</p>
+        <div class="credit-logos">
+          <span class="credit-place"><strong>Latresne</strong><small>Commune étudiée</small></span>
+          <img src="../assets/bordeaux-montaigne-logo.png" alt="Université Bordeaux Montaigne" loading="lazy">
         </div>
       </section>
 
