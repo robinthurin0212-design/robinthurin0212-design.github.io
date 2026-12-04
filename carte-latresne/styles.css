@@ -4,9 +4,9 @@
   --panel: rgba(246, 244, 238, .96);
   --muted: #66706e;
   --hairline: rgba(19, 32, 32, .16);
-  --d113: #ef2c2c;
-  --d10: #ff8a18;
-  --d240: #ffd23a;
+  --d113: #455faf;
+  --d10: #16887e;
+  --d240: #a65390;
   --water: #287ea2;
   --solution: #24a258;
   --issue: #e02b2b;
@@ -147,7 +147,7 @@ h1 span { color: #50605d; font-weight: 400; }
 .road-stat-core { stroke: #fff; stroke-width: 2; }
 .road-stat-d113 { fill: var(--d113); }
 .road-stat-d10 { fill: var(--d10); }
-.road-stat-d240 { fill: #e8b800; }
+.road-stat-d240 { fill: var(--d240); }
 .road-stat-icon { fill: #fff; font: 900 15px/1 Georgia, serif; paint-order: stroke; stroke: rgba(0,0,0,.28); stroke-width: 1px; }
 .special-core,
 .road-stat-core,
