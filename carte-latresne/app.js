@@ -56,7 +56,7 @@
 
   const specialLocations = [
     {name:'Aire de covoiturage', x:1007, y:983},
-    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:-26, labelY:5, labelAnchor:'end'},
+    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:24, labelY:5, labelAnchor:'start'},
     {name:'Rond-point de la Seleyre', x:852, y:224, labelDx:-26, labelY:5, labelAnchor:'end'}
   ];
 
