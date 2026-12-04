@@ -36,16 +36,16 @@
   // Mobilités. L'aire de covoiturage est représentée plus bas par ses deux
   // points de diagnostic et de solution, sans doublon d'arrêt blanc.
   const busStops = [
-    {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474','4782'], labelDx:18, labelY:-22},
-    {name:'La Seleyre', x:871, y:322, lines:['481','4881'], labelDx:18, labelY:-22},
+    {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474'], labelDx:18, labelY:-22},
+    {name:'La Seleyre', x:871, y:322, lines:['481'], labelDx:18, labelY:-22},
     {name:'Chemin de Coulon', x:890, y:420, lines:['481'], labelDx:18, labelY:-17},
     {name:'Les Carrières', x:918, y:591, lines:['481'], labelDx:18, labelY:-18},
     {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], labelDx:18, labelY:-24, labelAnchor:'start'},
     {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:-22, labelY:-34, labelAnchor:'end'},
     // Ces trois arrêts sont calés visuellement sur les repères du fond fourni.
     {name:'Aérocampus', x:1028, y:888, lines:['481'], labelDx:20, labelY:5},
-    {name:'Arcins', x:640, y:380, lines:['4881'], labelDx:18, labelY:-20},
-    {name:'Collège Camille Claudel', x:1097, y:765, lines:['4881'], school:true, labelDx:18, labelY:-20}
+    {name:'Arcins', x:640, y:380, lines:[], labelDx:18, labelY:-20},
+    {name:'Collège Camille Claudel', x:1097, y:765, lines:[], school:true, labelDx:18, labelY:-20}
   ];
 
   // Arrêts TBM visibles dans le cadrage de Bouliac. Ils sont distingués des
@@ -286,7 +286,7 @@
       const [x,y] = Number.isFinite(stop.x) ? [stop.x, stop.y] : project(stop.lat, stop.lon);
       const g = stop.school ? markerGroup(layer, x, y, stop.name, () => openPopup({kicker:'Verbatims', title:stop.name, body:'<p>Les verbatims du collège seront ajoutés ici.</p><p><em>Sujet à développer avec le groupe scolarité.</em></p>'}, g)) : el('g', {class:'stop-marker', transform:`translate(${x} ${y})`, 'aria-label':`Arrêt de car ${stop.name}, lignes ${stop.lines.join(', ')}`}, layer);
       const title = el('title', {}, g);
-      title.textContent = `${stop.name} — ${stop.lines.join(' · ')}`;
+      title.textContent = stop.lines.length ? `${stop.name} — ${stop.lines.join(' · ')}` : stop.name;
       if (stop.school) { el('circle', {cx:0,cy:0,r:18,class:'hit'}, g); el('circle', {cx:0,cy:0,r:13,class:'focus-ring'}, g); el('circle', {cx:0,cy:0,r:9,class:'special-core quote-core'}, g); }
       else el('circle', {cx:0,cy:0,r:7.5,class:'stop-core'}, g);
       const labelX = stop.labelDx ?? 13;
@@ -294,8 +294,10 @@
       const labelAnchor = stop.labelAnchor || 'start';
       const nameLabel = el('text', {x:labelX, y:labelY, class:'stop-name-label', 'text-anchor':labelAnchor}, g);
       nameLabel.textContent = stop.name;
-      const lineLabel = el('text', {x:labelX, y:labelY + 17, class:'stop-lines-label', 'text-anchor':labelAnchor}, g);
-      lineLabel.textContent = stop.lines.join(' · ');
+      if (stop.lines.length) {
+        const lineLabel = el('text', {x:labelX, y:labelY + 17, class:'stop-lines-label', 'text-anchor':labelAnchor}, g);
+        lineLabel.textContent = stop.lines.join(' · ');
+      }
     });
 
     tbmStops.forEach(stop => {
