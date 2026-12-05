@@ -21,6 +21,7 @@
     .credit-logos img { width:48%; max-width:125px; max-height:72px; object-fit:contain; }
     .credit-place { display:flex; flex-direction:column; color:#253b37; font-size:15px; }
     .credit-place small { font-size:10px; color:#66716b; }
+    .video-card { width: min(900px, 100%); }
   </style>
 </head>
 <body>
@@ -128,16 +129,18 @@
       <div class="video-dialog" id="intro-video-dialog" role="dialog" aria-modal="true" aria-labelledby="intro-video-title" hidden>
         <div class="video-card">
           <button type="button" class="video-close" id="intro-video-close" aria-label="Fermer">×</button>
-          <div class="video-placeholder" aria-hidden="true"><span>▶</span></div>
-          <p class="popup-kicker">Vidéo d’introduction</p>
-          <h2 id="intro-video-title">Emplacement réservé</h2>
-          <p>La vidéo de présentation pourra être revisionnée ici dès qu’elle aura été ajoutée.</p>
+          <p class="popup-kicker">Mobilités extérieures de Latresne</p>
+          <h2 id="intro-video-title">Vidéo de présentation</h2>
+          <video id="intro-video" controls playsinline preload="metadata" style="display:block;width:100%;max-height:70vh;background:#111;border-radius:10px">
+            <source src="./assets/video-introduction.mp4" type="video/mp4">
+            Votre navigateur ne permet pas de lire cette vidéo.
+          </video>
         </div>
       </div>
 
     </section>
   </main>
-  <script src="./app.js?v=20261206a"></script>
+  <script src="./app.js?v=20261206b"></script>
 </body>
 </html>
 
