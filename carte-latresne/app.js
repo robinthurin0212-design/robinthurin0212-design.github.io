@@ -36,16 +36,16 @@
   // Mobilités. L'aire de covoiturage est représentée plus bas par ses deux
   // points de diagnostic et de solution, sans doublon d'arrêt blanc.
   const busStops = [
-    {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474'], labelDx:18, labelY:-22},
-    {name:'La Seleyre', x:871, y:322, lines:['481'], labelDx:18, labelY:-22},
-    {name:'Chemin de Coulon', x:890, y:420, lines:['481'], labelDx:18, labelY:-17},
-    {name:'Les Carrières', x:918, y:591, lines:['481'], labelDx:18, labelY:-18},
-    {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], labelDx:18, labelY:-24, labelAnchor:'start'},
-    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:-22, labelY:-34, labelAnchor:'end'},
+    {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474'], labelDx:18, labelY:-13},
+    {name:'La Seleyre', x:871, y:322, lines:['481'], labelDx:18, labelY:-13},
+    {name:'Chemin de Coulon', x:890, y:420, lines:['481'], labelDx:18, labelY:-13},
+    {name:'Les Carrières', x:918, y:591, lines:['481'], labelDx:18, labelY:-13},
+    {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], labelDx:18, labelY:-13, labelAnchor:'start'},
+    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:-22, labelY:-13, labelAnchor:'end'},
     // Ces trois arrêts sont calés visuellement sur les repères du fond fourni.
     {name:'Aérocampus', x:1028, y:888, lines:['481'], labelDx:20, labelY:5},
-    {name:'Arcins', x:640, y:380, lines:[], labelDx:18, labelY:-20},
-    {name:'Collège Camille Claudel', x:1097, y:765, lines:[], school:true, labelDx:18, labelY:-20}
+    {name:'Arcins', x:640, y:380, lines:[], labelDx:18, labelY:-13},
+    {name:'Collège Camille Claudel', x:1097, y:765, lines:[], school:true, labelDx:18, labelY:-13}
   ];
 
   // Arrêts TBM visibles dans le cadrage de Bouliac. Ils sont distingués des
@@ -56,7 +56,7 @@
 
   const specialLocations = [
     {name:'Aire de covoiturage', x:1007, y:983},
-    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:24, labelY:5, labelAnchor:'start'},
+    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:-26, labelY:5, labelAnchor:'end'},
     {name:'Rond-point de la Seleyre', x:852, y:224, labelDx:-26, labelY:5, labelAnchor:'end'}
   ];
 
@@ -73,14 +73,14 @@
       y:806,
       className:'issue-core',
       labelX:-24,
-      labelY:-26,
+      labelY:-42,
       labelAnchor:'end',
       kicker:'Problématique / diagnostic',
       body:'<p><strong>Timelapse</strong></p><p>Emplacement réservé. La vidéo sera intégrée dès sa réception.</p>'
     },
     {
       name:'Mairie',
-      x:974,
+      x:998,
       y:833,
       className:'quote-core',
       labelX:18,
@@ -494,17 +494,17 @@
     labels.push(...svg.querySelectorAll('#future-layer .interactive-marker .marker-label, .road-label'));
     const rect = node => { const r=node.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom}; };
     const view=rect(viewport);
-    const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-4,t:b.t-4,r:b.r+4,b:b.b+4}});
+    const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-3*scale,t:b.t-3*scale,r:b.r+3*scale,b:b.b+3*scale}});
     const matrix = svg.getScreenCTM();
     cycleDots.forEach(([x,y]) => {
       const p=new DOMPoint(x,y).matrixTransform(matrix), pad=6*scale;
       blocked.push({l:p.x-pad,t:p.y-pad,r:p.x+pad,b:p.y+pad});
     });
-    const collides=(a,b)=>a.l<b.r+3 && a.r>b.l-3 && a.t<b.b+3 && a.b>b.t-3;
+    const collides=(a,b)=>a.l<b.r+2*scale && a.r>b.l-2*scale && a.t<b.b+2*scale && a.b>b.t-2*scale;
     for (const item of labels) {
       const b=rect(item); if(!b.r || b.r===b.l) continue;
       let chosen=null;
-      for(let radius=0;radius<=180 && !chosen;radius+=10) {
+      for(let radius=0;radius<=90 && !chosen;radius+=10) {
         const count=radius===0?1:24;
         for(let k=0;k<count;k++){
           const angle=k*2*Math.PI/count;
@@ -565,7 +565,7 @@
   }, {passive:false});
 
   viewport.addEventListener('pointerdown', event => {
-    if (event.target.closest('.interactive-marker') || event.target.closest('.popup')) return;
+    if (event.pointerType === 'touch' || event.target.closest('.interactive-marker') || event.target.closest('.popup')) return;
     dragging = true;
     viewport.classList.add('is-dragging');
     viewport.setPointerCapture(event.pointerId);
@@ -581,6 +581,60 @@
   });
   viewport.addEventListener('pointerup', () => { dragging = false; viewport.classList.remove('is-dragging'); });
   viewport.addEventListener('pointercancel', () => { dragging = false; viewport.classList.remove('is-dragging'); });
+
+  // Le pincement transforme la carte autour du centre des deux doigts.
+  let touchGesture = null;
+  let touchMoved = false;
+  function resetTouchGesture(touches) {
+    if (!touches.length) { touchGesture = null; return; }
+    const rect = viewport.getBoundingClientRect();
+    const first = touches[0];
+    const second = touches.length > 1 ? touches[1] : null;
+    const centerX = ((first.clientX + (second ? second.clientX : first.clientX)) / 2) - rect.left;
+    const centerY = ((first.clientY + (second ? second.clientY : first.clientY)) / 2) - rect.top;
+    touchGesture = {
+      count: second ? 2 : 1,
+      centerX, centerY,
+      distance: second ? Math.hypot(second.clientX-first.clientX, second.clientY-first.clientY) : 0,
+      scale: state.scale, x: state.x, y: state.y
+    };
+  }
+  viewport.addEventListener('touchstart', event => {
+    if (event.target.closest('.popup')) return;
+    if (event.touches.length === 1) touchMoved = false;
+    resetTouchGesture(event.touches);
+  }, {passive:true});
+  viewport.addEventListener('touchmove', event => {
+    if (!touchGesture || event.target.closest('.popup') || !event.touches.length) return;
+    if ((event.touches.length > 1 ? 2 : 1) !== touchGesture.count) {
+      resetTouchGesture(event.touches);
+      return;
+    }
+    const rect = viewport.getBoundingClientRect();
+    const first = event.touches[0], second = event.touches.length > 1 ? event.touches[1] : null;
+    const centerX = (first.clientX + (second ? second.clientX : first.clientX))/2 - rect.left;
+    const centerY = (first.clientY + (second ? second.clientY : first.clientY))/2 - rect.top;
+    const distance = second ? Math.hypot(second.clientX-first.clientX, second.clientY-first.clientY) : 0;
+    const factor = second && touchGesture.distance ? distance/touchGesture.distance : 1;
+    const nextScale = Math.max(.36, Math.min(touchGesture.scale*factor, 3.4));
+    const worldX = (touchGesture.centerX-touchGesture.x)/touchGesture.scale;
+    const worldY = (touchGesture.centerY-touchGesture.y)/touchGesture.scale;
+    if (Math.abs(centerX-touchGesture.centerX)>3 || Math.abs(centerY-touchGesture.centerY)>3 || Math.abs(factor-1)>.02) touchMoved = true;
+    if (!touchMoved) return;
+    event.preventDefault();
+    state.scale = nextScale;
+    state.x = centerX-worldX*nextScale;
+    state.y = centerY-worldY*nextScale;
+    applyTransform();
+    closePopup();
+  }, {passive:false});
+  viewport.addEventListener('touchend', event => {
+    if (touchGesture) resetTouchGesture(event.touches);
+  }, {passive:true});
+  viewport.addEventListener('touchcancel', () => { touchGesture = null; }, {passive:true});
+  viewport.addEventListener('click', event => {
+    if (touchMoved) { event.stopImmediatePropagation(); event.preventDefault(); touchMoved = false; }
+  }, true);
 
   viewport.addEventListener('keydown', event => {
     if (event.target.closest('.popup')) return;
