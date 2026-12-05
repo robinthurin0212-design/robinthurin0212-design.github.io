@@ -41,7 +41,7 @@
     {name:'Chemin de Coulon', x:890, y:420, lines:['481'], labelDx:18, labelY:-13},
     {name:'Les Carrières', x:918, y:591, lines:['481'], labelDx:18, labelY:-13},
     {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], labelDx:18, labelY:-13, labelAnchor:'start'},
-    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:-22, labelY:-13, labelAnchor:'end'},
+    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:18, labelY:-13, labelAnchor:'start'},
     // Ces trois arrêts sont calés visuellement sur les repères du fond fourni.
     {name:'Aérocampus', x:1028, y:888, lines:['481'], labelDx:20, labelY:5},
     {name:'Arcins', x:640, y:380, lines:[], labelDx:18, labelY:-13},
@@ -55,7 +55,7 @@
   ];
 
   const specialLocations = [
-    {name:'Aire de covoiturage', x:1007, y:983},
+    {name:'Aire de covoiturage', x:1007, y:983, labelDx:-26, labelY:5, labelAnchor:'end'},
     {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:-26, labelY:5, labelAnchor:'end'},
     {name:'Rond-point de la Seleyre', x:852, y:224, labelDx:-26, labelY:5, labelAnchor:'end'}
   ];
@@ -73,7 +73,7 @@
       y:806,
       className:'issue-core',
       labelX:-24,
-      labelY:-42,
+      labelY:5,
       labelAnchor:'end',
       kicker:'Problématique / diagnostic',
       body:'<p><strong>Timelapse</strong></p><p>Emplacement réservé. La vidéo sera intégrée dès sa réception.</p>'
@@ -545,10 +545,11 @@
   });
   $('#intro-video-close').addEventListener('click', () => {
     introDialog.hidden = true;
+    $('#intro-video').pause();
     $('#intro-video-button').focus();
   });
   introDialog.addEventListener('click', event => {
-    if (event.target === introDialog) introDialog.hidden = true;
+    if (event.target === introDialog) { introDialog.hidden = true; $('#intro-video').pause(); }
   });
 
   document.querySelectorAll('[data-layer]').forEach(input => {
