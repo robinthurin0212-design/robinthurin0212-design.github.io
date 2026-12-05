@@ -22,6 +22,13 @@
     .credit-place { display:flex; flex-direction:column; color:#253b37; font-size:15px; }
     .credit-place small { font-size:10px; color:#66716b; }
     .video-card { width: min(900px, 100%); }
+  
+    /* Animation du lecteur depuis son bouton, avec une alternative sans mouvement. */
+    .video-dialog { background:rgba(11,24,23,0); backdrop-filter:none; transition:background 300ms ease; }
+    .video-dialog.is-visible { background:rgba(11,24,23,.58); }
+    .video-dialog .video-card { opacity:0; transform:translate(35vw,-35vh) scale(.16); transform-origin:top right; transition:transform 340ms cubic-bezier(.2,.8,.2,1), opacity 240ms ease; will-change:transform,opacity; }
+    .video-dialog.is-visible .video-card { opacity:1; transform:translate(0,0) scale(1); }
+    @media (prefers-reduced-motion:reduce) { .video-dialog, .video-dialog .video-card { transition:none; } .video-dialog .video-card { transform:none; } }
   </style>
 </head>
 <body>
@@ -132,7 +139,7 @@
           <p class="popup-kicker">Mobilités extérieures de Latresne</p>
           <h2 id="intro-video-title">Vidéo de présentation</h2>
           <video id="intro-video" controls playsinline preload="metadata" style="display:block;width:100%;max-height:70vh;background:#111;border-radius:10px">
-            <source src="./assets/video-introduction.mp4" type="video/mp4">
+            <source src="./assets/video-introduction-1080.mp4" type="video/mp4">
             Votre navigateur ne permet pas de lire cette vidéo.
           </video>
         </div>
@@ -140,7 +147,7 @@
 
     </section>
   </main>
-  <script src="./app.js?v=20261206b"></script>
+  <script src="./app.js?v=20261206c"></script>
 </body>
 </html>
 
