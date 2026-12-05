@@ -539,17 +539,29 @@
   renderSpecialPoints();
 
   const introDialog = $('#intro-video-dialog');
-  $('#intro-video-button').addEventListener('click', () => {
+  const introButton = $('#intro-video-button');
+  const introVideo = $('#intro-video');
+  let introCloseTimer;
+  function closeIntro() {
+    introVideo.pause();
+    introDialog.classList.remove('is-visible');
+    clearTimeout(introCloseTimer);
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
+    introCloseTimer = setTimeout(() => {
+      introDialog.hidden = true;
+      introButton.focus();
+    }, delay);
+  }
+  introButton.addEventListener('click', () => {
+    clearTimeout(introCloseTimer);
     introDialog.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => introDialog.classList.add('is-visible')));
     $('#intro-video-close').focus();
   });
-  $('#intro-video-close').addEventListener('click', () => {
-    introDialog.hidden = true;
-    $('#intro-video').pause();
-    $('#intro-video-button').focus();
-  });
-  introDialog.addEventListener('click', event => {
-    if (event.target === introDialog) { introDialog.hidden = true; $('#intro-video').pause(); }
+  $('#intro-video-close').addEventListener('click', closeIntro);
+  introDialog.addEventListener('click', event => { if (event.target === introDialog) closeIntro(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !introDialog.hidden && !document.fullscreenElement) closeIntro();
   });
 
   document.querySelectorAll('[data-layer]').forEach(input => {
