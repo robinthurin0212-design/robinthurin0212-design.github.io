@@ -483,7 +483,11 @@
     const svg = document.querySelector('#map-overlay');
     const scale = Math.abs(svg.getScreenCTM().a);
     if (!scale) return;
-    const labels = [...svg.querySelectorAll('#future-layer > .marker-label')];
+    // Ces quatre noms sont volontairement ancrés à gauche, même si celui
+    // d'Arcins passe sur la piste, conformément au choix cartographique.
+    const fixedNames = new Set(['Aire de covoiturage','Rond-point du chemin d’Arcins','Rond-point de la Seleyre','Rond-point Marie Blachère']);
+    const pinned = [...svg.querySelectorAll('#future-layer .marker-label')].filter(el => fixedNames.has(el.textContent));
+    const labels = [...pinned];
     svg.querySelectorAll('.stop-marker').forEach(g => {
       const texts = [...g.querySelectorAll('text')];
       if (!texts.length) return;
@@ -491,7 +495,7 @@
       texts.forEach(t => wrapper.appendChild(t));
       labels.push(wrapper);
     });
-    labels.push(...svg.querySelectorAll('#future-layer .interactive-marker .marker-label, .road-label'));
+    labels.push(...[...svg.querySelectorAll('#future-layer .marker-label, .road-label')].filter(el => !pinned.includes(el)));
     const rect = node => { const r=node.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom}; };
     const view=rect(viewport);
     const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-3*scale,t:b.t-3*scale,r:b.r+3*scale,b:b.b+3*scale}});
@@ -503,6 +507,7 @@
     const collides=(a,b)=>a.l<b.r+2*scale && a.r>b.l-2*scale && a.t<b.b+2*scale && a.b>b.t-2*scale;
     for (const item of labels) {
       const b=rect(item); if(!b.r || b.r===b.l) continue;
+      if (pinned.includes(item)) { blocked.push(b); continue; }
       let chosen=null;
       for(let radius=0;radius<=90 && !chosen;radius+=10) {
         const count=radius===0?1:24;
