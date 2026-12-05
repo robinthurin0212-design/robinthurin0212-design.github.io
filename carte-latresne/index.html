@@ -24,7 +24,7 @@
     .video-card { width: min(900px, 100%); }
   
     /* Animation du lecteur depuis son bouton, avec une alternative sans mouvement. */
-    .video-dialog { overflow:hidden; overflow:clip; background:rgba(11,24,23,0); backdrop-filter:none; transition:background 300ms ease; }
+    .video-dialog { position:fixed; inset:0; z-index:100; overflow:hidden; overflow:clip; background:rgba(11,24,23,0); backdrop-filter:none; transition:background 300ms ease; }
     .video-dialog.is-visible { background:rgba(11,24,23,.58); }
     .video-dialog .video-card { opacity:0; transform:translate(35vw,-35vh) scale(.16); transform-origin:top right; transition:transform 340ms cubic-bezier(.2,.8,.2,1), opacity 240ms ease; will-change:transform,opacity; }
     .video-dialog.is-visible .video-card { opacity:1; transform:translate(0,0) scale(1); }
