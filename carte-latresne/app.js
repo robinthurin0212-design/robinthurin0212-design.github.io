@@ -549,14 +549,14 @@
     const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
     introCloseTimer = setTimeout(() => {
       introDialog.hidden = true;
-      introButton.focus();
+      introButton.focus({preventScroll:true});
     }, delay);
   }
   introButton.addEventListener('click', () => {
     clearTimeout(introCloseTimer);
     introDialog.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => introDialog.classList.add('is-visible')));
-    $('#intro-video-close').focus();
+    $('#intro-video-close').focus({preventScroll:true});
   });
   $('#intro-video-close').addEventListener('click', closeIntro);
   introDialog.addEventListener('click', event => { if (event.target === introDialog) closeIntro(); });
