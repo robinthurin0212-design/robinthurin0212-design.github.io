@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#1b2424">
   <meta name="description" content="Carte interactive des mobilités extérieures de Latresne : axes routiers, cars régionaux, piste cyclable et lieux repères.">
   <title>Latresne · Mobilités extérieures</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=20261204b">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=20261208-reference">
+  <link rel="stylesheet" href="./demo.css?v=7">
+  <link rel="stylesheet" href="./interaction.css?v=1">
   <style>
-    .guide-section { padding-bottom: 0; }
+    .guide-section { padding: 13px 0; }
     .guide summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; padding:13px 15px; border:1px solid rgba(37,59,55,.2); border-radius:10px; background:#f7f8f3; color:#253b37; font-weight:750; font-size:14px; list-style:none; }
     .guide summary::-webkit-details-marker { display:none; }
     .guide summary span { font-size:19px; line-height:1; }
@@ -21,58 +23,57 @@
     .credit-logos img { width:48%; max-width:125px; max-height:72px; object-fit:contain; }
     .credit-place { display:flex; flex-direction:column; color:#253b37; font-size:15px; }
     .credit-place small { font-size:10px; color:#66716b; }
-    .video-card { width: min(900px, 100%); }
-  
-    /* Animation du lecteur depuis son bouton, avec une alternative sans mouvement. */
-    .video-dialog { position:fixed; inset:0; z-index:100; overflow:hidden; overflow:clip; background:rgba(11,24,23,0); backdrop-filter:none; transition:background 300ms ease; }
-    .video-dialog.is-visible { background:rgba(11,24,23,.58); }
-    .video-dialog .video-card { opacity:0; transform:translate(35vw,-35vh) scale(.16); transform-origin:top right; transition:transform 340ms cubic-bezier(.2,.8,.2,1), opacity 240ms ease; will-change:transform,opacity; }
-    .video-dialog.is-visible .video-card { opacity:1; transform:translate(0,0) scale(1); }
-    @media (prefers-reduced-motion:reduce) { .video-dialog, .video-dialog .video-card { transition:none; } .video-dialog .video-card { transform:none; } }
+
   </style>
 </head>
 <body>
   <main class="app">
     <aside class="panel" id="panel" aria-label="Légende et calques">
       <div class="panel-heading">
-        <p class="eyebrow">Carte de travail</p>
-        <h1>Mobilités extérieures<br><span>de Latresne</span></h1>
-        <p class="intro">Explorez les axes routiers et les points d’analyse. Les arrêts de car sont indiqués à titre de repère.</p>
+          <h1>Mobilités extérieures<br><span>de Latresne</span></h1>
+        <p class="intro">Cliquez sur un point pour consulter les observations, les propositions ou les comptages.</p>
       </div>
 
-      <section class="panel-section guide-section" aria-label="Mode d'emploi">
+      <section class="panel-section guide-section" aria-label="Mode d’emploi">
         <details class="guide">
-          <summary>Comment utiliser la carte <span aria-hidden="true">⌄</span></summary>
+          <summary>Comment utiliser la carte ? <span aria-hidden="true">⌄</span></summary>
           <div class="guide-bubble">
-            <p><strong>Se déplacer :</strong> faites glisser la carte ; utilisez la molette ou les boutons + et − pour zoomer. La maison recentre la carte.</p>
-            <p><strong>Explorer les points :</strong> cliquez sur les points rouges pour les diagnostics, verts pour les solutions et violets pour les verbatims. Fermez la bulle avec la croix ou cliquez ailleurs.</p>
-            <p><strong>Consulter les chiffres :</strong> les icônes « i » donnent des données de comptage par route. Faites défiler le contenu des bulles si nécessaire.</p>
-            <p><strong>Choisir les informations :</strong> les cases « Afficher » masquent ou affichent les axes, la piste cyclable superposée et les arrêts. Le tracé de piste intégré au fond reste visible. Les arrêts de car et de bus servent de repères.</p>
+            <p>Faites glisser la carte pour vous déplacer, puis utilisez la molette, le pincement ou les boutons + et − pour zoomer. La maison rétablit le cadrage de départ.</p>
+            <p>Les points ouvrent des bulles. Échap ou la croix permet de les fermer. Les cases du panneau contrôlent les tracés superposés.</p>
           </div>
         </details>
       </section>
 
-      <section class="panel-section"><a href="./statistiques.html" style="display:block;background:#253b37;color:#fff;text-decoration:none;padding:13px 15px;border-radius:10px;font-weight:750;font-size:14px;text-align:center;">Statistiques des mobilités</a></section>
+      <section class="panel-section" aria-labelledby="legend-title">
+        <h2 id="legend-title">Légende</h2>
+        <h3 class="legend-heading">Points cliquables</h3>
+        <ul class="legend-list">
+          <li><span class="dot-swatch issue" aria-hidden="true"></span>Diagnostic</li>
+          <li><span class="dot-swatch solution" aria-hidden="true"></span>Solution</li>
+          <li><span class="dot-swatch quote" aria-hidden="true"></span>Verbatims</li>
+          <li><span class="dot-swatch count-swatch" aria-hidden="true">i</span>Comptages routiers</li>
+          <li class="legend-mixed"><span class="dot-swatch stop-quote-swatch" aria-hidden="true"></span>Arrêt de car et verbatim</li>
+        </ul>
+        <h3 class="legend-heading legend-heading--secondary">Repères sur la carte</h3>
+        <ul class="legend-list legend-list--layers">
+          <li><span class="line-swatch road d113" aria-hidden="true"></span>D113</li>
+          <li><span class="line-swatch road d10" aria-hidden="true"></span>D10</li>
+          <li><span class="line-swatch road d240" aria-hidden="true"></span>D240</li>
+          <li><span class="line-swatch cycle" aria-hidden="true"></span>Piste cyclable</li>
+          <li><span class="dot-swatch bus-stop" aria-hidden="true"></span>Arrêt de car régional</li>
+          <li><span class="line-swatch water" aria-hidden="true"></span>Garonne</li>
+        </ul>
+      </section>
 
       <section class="panel-section" aria-labelledby="layers-title">
         <h2 id="layers-title">Afficher</h2>
         <label class="layer-control"><input type="checkbox" data-layer="roads" checked><span class="toggle"></span><span>Axes routiers</span></label>
         <label class="layer-control"><input type="checkbox" data-layer="cycle" checked><span class="toggle"></span><span>Piste cyclable superposée</span></label>
-        <label class="layer-control"><input type="checkbox" data-layer="bus" checked><span class="toggle"></span><span>Arrêts de car et TBM</span></label>
+        <label class="layer-control"><input type="checkbox" data-layer="bus" checked><span class="toggle"></span><span>Arrêts des lignes régulières</span></label>
       </section>
 
-      <section class="panel-section" aria-labelledby="legend-title">
-        <h2 id="legend-title">Légende</h2>
-        <div class="legend-grid">
-          <span class="line-swatch road d113"></span><span>D113</span>
-          <span class="line-swatch road d10"></span><span>D10</span>
-          <span class="line-swatch road d240"></span><span>D240</span>
-          <span class="line-swatch cycle"></span><span>Piste cyclable</span>
-          <span class="line-swatch water"></span><span>Garonne</span>
-          <span class="dot-swatch bus-stop"></span><span>Arrêt de car régional</span>
-          <span class="dot-swatch tbm-stop"></span><span>Arrêt TBM de Bouliac</span>
-        </div>
-        <p class="panel-note">Les couleurs des routes distinguent les axes : elles ne représentent pas leur niveau de trafic.</p>
+      <section class="panel-section panel-resources">
+        <a class="stats-link" href="./statistiques.html">Statistiques des mobilités</a>
       </section>
 
       <section class="panel-section map-credits" aria-labelledby="credits-title">
@@ -80,49 +81,67 @@
         <p>Étude des mobilités extérieures à Latresne · Travail universitaire</p>
         <div class="credit-logos">
           <img src="data:image/webp;base64,UklGRiAkAABXRUJQVlA4WAoAAAAgAAAAAwMA+wAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggMiIAANDJAJ0BKgQD/AA+bTKXRqQjIqEoE1sogA2JZW78bBj5d2/oAHI+6/Ax8X+++nVb385/buVRPf3fZ0/876h/1V7A3906BHmG84z/u+vj+5+oB/aepf/w/qZdML/ZfO81Vfy9/ivBv+5/8vp1/S/t3/a/nNvh2o/zf8Uft/7/7Xf7vvX4Cn5R/QP1h34EAP6V/gvQB+i81v5T/X+wF343ha+qewP/S/SI/4vJz+yb50zs1s2iUe+iC8UqPbYqXWtm0Sj30QXilR7bFS61MhT4rDVv08o2Kl1qZCJHlWWgqa2bRKPfRBeKVHtsVLrWzaJR7jnycNBeKVHtd6NHJ12a2bRKPfRBeKVHtsVLrWzaIHRxlcP7bovuXqDvu1ryYCLZ0Fg/1LpLzPHDeyHECbrf1GX2WwP+0PGPQiGSgRScK46V7zBntpul1y9SLm1k5Xln0MQJ1LiVxlvWLScDsKICe9Tfy660IBfqdFeQq6nrH//hQ3edv3c+ZxS+8fUzZty2fLPemc5Rh2derci4FDLpn/fgidTDwAvZUAC514G/nM+gGz/0NrgWNuBtfh55Xs20VTKlEUy66lWikG0cRzIhBzA4hEkuJYKrl/P/xokKsOPoIUBQvxsz+9fm+ACrd1AitcZ0oTuNjutBQnIipwB+jCOSNpYdoFzss1WrycMX20mW7Sydtryi04gYQlHDetaL9+hjl4KtXYIP94hPSsrpXzcHPOY+N+s5zyaieye50OFxtWV9mfZ+AqDG2ivq4otxsl0fqFEHZYdDm11ochdtzB/DlgC374V5al+30LLHyUb8rSWfHm6E8f2aeaDwQANMsQmQPdDlOGi+MMtPd+WQTeZTn3OZ37t0WaG1tVrtOMA8ZGcxt7IkWbrT01+ub7LDYSXfd/+VuoLvSpiepdLLrWvrQslMt2ZQ8dxVawL9UJLfpX4mtJYeNZjE3WO+3vIElMxoHvqDJS7zT5ixUv3h/7qLMyv+X8hp88KyIUIBdQPze243Z5rtJ6k+hp8qQrPCn8JLLtJmaCVyPu/BJoEuNGUSKc/2tTK006bpp4nXVbqVm/Zj74iODn4X/t6hKGxakT3rWjKLZAso7dPAKZf9p8+Fphhbx6fY4+zTpw89IvU0/6RV9M0A00dbeaRxNQoEkOYBLpkva5KBwCFBeSEePYh+XveDkzpuCvBxDGEO27d/y7dUuN4rze1Spr4aCar658rPUpFTKXS/G3uNBZWfMrQRZdvX3/2UpXFSBLUlKosh8f/WJk5H0rVyGY/B58rn44DvhY9LWeaQWZMcE6PinOGUShPxF1VlZXjj3SXrLpftrVbwc1oRBf0ehVrIHJjU3ci2IM7gx8FYWM9jXvoN7d3ZiD884tE/dMetbStp5UEizx3esuyXBj1rZtEo99EFqFvqWG8QG46Acl1IMhf00KyCUg/RiTTQZ+9y0ilwf36FZBKQfoxJpoM/e5aRS3FYF3Gnkosm0iS93lM5gpvOEkI9loX3huROc3JqTrsdN4GrF4KDwIt2rpgl7KsWjUF/WW6XBGDBiT4MRPNx5Gs+uHH6mCKS0GxBvKdRzSMhjU/Huib2R+w0uxISK9g9dhXCX0L9PfhzXR96BpJJviYfyX35lWAfrIO2zy/7+Tz6E+BX8tvKiwNgE5xyQUoe+vVlD7Omuh/o20HLKpAAOBY9QTUUvSI99GTDxi30sacAD2IEOsjMjToyv8msfYnzJGzCaty2TOyslrB0ZepT+P9T2FznXeZDwpV088laBLD7m3OXNk8FtqjsmTTD9rX2OeVf0gQs2ySBW/82ARLMQuiiXowstHY+1S6fTAyfnXd8JL77yczm2uKUKSv9LjvUETKtLLlUB63ReuTpHFux9DzOak6qBzEVE3Eddrx3Eq6DxN2psWKq4pAP0/k88pYe131ww4xs/lDWddcj/+AarAatP07dUvFgbylPGCsoZ4F8hz3O1cvM+F6a/R35FPqZTo6B/sMQ8wyIxxZIpd+XNwTsOi7Pe5h7eBRqfhBWtzeOtn+V7gwZdoeM2XET1kWo0Gv83fSBJfsR7rEq49RxAtXd8WoXEIhnPxS5Kn6MSaXFP3uVXUuCO/H7HcyD8E2n9BM73LR/XB/foVjvjaJR76ILxSo9tipda2bRKPfRBeKVHtsVLrWzaJRoAAD+/0tAAAAAAAIAtKN2rXNEg4DDBLGOBJsRS5W6lQG/fQBWWDD8wRoKwK2DVggUa5derJefPgRySaWNPFj87EWbgAAAAHDj4zAX5kAAAAB6yUT8pO98zJmt6kTbmhUtjnIV/TKx6pZp7rHbByv2IF+uaekeye9M4jhaEhJttcwo5tT5ghiTJq6k2CNAYYE0Y7zc/XnlkNRT4/LBKuV4mVIMA4fiNiW9Pxptca3MwUR5BDuU0ca904TNiJzswKOnQsveeJ8Wr91vBiEtm/+Ux6qseBmDblWKkyIMj4CbCYM4J/yx+VnMYBm3MGLML5GkN6P7qB1evjc5kBMsXx+S979YR3MFvbSaqIJFQu1+ZFv0GiOEoKEQfZwbnv9dCIeBBrDemkLwb+63rMctsnI3uVF0uEoCfC8ezMEMmTwKaDHPb/aA59+PG5CmKVw2bh4ju8SQ2ZPK0xJfRHdPU9aAQnC84Mwc3+avoJlGHS9TLzNSZ6gRvh10EJG4wAap/DMIBddkze9sGVpeWadlf/7OhQDUotFeZfE6YSC87CBK9hH4V7xDAu8B26E6m+B0VMBD2B/SITQsFSV4j9jNcLwU64x+5mdFxmFb5LAM+vl5CFW9y6z+K60LViXTE58PO6UiFMAgHR6K1XBnEZrt76a/zEU9F169x004figulmy6sG6hbkcMnr/gtLp7x4+yqozSuQdmbW22634Hs5NZhfAuwyFOKbZ1B3h19F+86i4EH1yOgy+AC93zmkt+PW601EdKIBcrAw5cPBgWHIKuZ81+xed15i/34pNrfCfozr5jyIKFkDTqUvQTM+1yfQ8x8uCSCabHDW0GDOScZ2DWmeFDsuJQlu+rzrUcHYKoW92P7vyZYttcCSIblbXMNQscTWUeqMtEOkrRnp9NBaetWtaRYQMltYcSE4j0btcvjkeuO29/jsg6Bkl0y/ZrXXPkPUe3gfk5mpjNI2TVDCGa1PQW5kq8Vk0BLjmQkk6hGKuyQduRAv/rO7wTGd1M4+LXOUoMpyclUax+etmDddr4Mae2BQzK73ysFEtogiE6BGbbo+xI/5a9UKM5cwza1FjxVHHnG2vz7Uh1q50t146HbS6C9GnTZVPZ4yG75CWNBtLI0OR/LDVOMjaKE+NFvGWtgsjBmT+79zmtJy3YrSm4iNCBM40uRJnx+P765eDm4PiopYmAK2N8BHLckMXkyZmfBDMdjrj+A1cWY/HGoOdn5XV3Xsc+l3zASHUQftTeVfehlEbDsJn3XgofV8Ovjhxu4R3HcVXW8O2q47tC+A7AZjiQDnCz6/q8ujgYYMInvhIjInsWNIHFxOJG1Nhh4TXbEOVCW0NKATd4XPP8a8PubMYK0MK4qC/PZsna7s9qEs+z3hNypuqJwe2+ngYI7uYwEFJIDSIHHtgdMfgWf71zHaIaCngbJ9zGuvFYiziim4UuAY43AaL/Y+1KWapbhb1WDueOnKy2qOjwHuWHTjhW/P5fT/g8UaHttlGc21M51+CcyT7xGuePAEXq6Z1VDu3ISVnnxON8GDefemUvYln71jqceii0xE7mCnPMg/DJ6ltS3qHNx1E3VMU6Y/xLmjdXilGd+xtiqmHO5Xniq1w7VW+gJVdVYQUm9DlJWyuqAb+w7nO31WB70BPlMMsfPyM2XOWHgSctj95aK1jcxMB9iOhu46Co9gTxsbfZWOzODN6L8WWH6ySxpq+6jJoSRikPMSl+OSoNicz13BLY+Y9fAfDy9QnKRtAlhdli3prO0NcclNGzubAwKk8MZEE9tzeSxit2yEFiSq+NyRfSciOHyY25GCO78iNnl1xEaeF10vyee6Qffu7Lk2UxBBfCpP5vo7ZL9m0Ma7I8qHWPujlzIQmdeX/7CphSu7/AIKh3TdffPHV276ofQMjneKtHGAREYJGLmVRE0RdJx11ihu/r8qIUXchw8//DCgbqkSfSUblOpzmi2AsKgHFikoOcjQ4O2TKXc07mKhRG/Tm1W+aDW0IMcT9iKTDTIYB6a1ugNwXKvZeBf2V5J3ihw+JMEWGNGfyOovJYZTAvOfTZcyBod1qeQILMH46NfktIoYgrs02Txn25B/4r7VdlLI5EfZhrixp+IOx5ivoYvXealyjaKDeYkEhXUy7Sb6om+YH4ZBrmOBAjw53SCG6N78gkvN4jprcRlUBZXr8AjDnLMuNLI7z/RXnWvit8mm6Fm4nemylHWmTBAk8L9L0aJt8rx6AfFg5VB88XfZYiwQJawhVUlQJRbEmzjadw6kqB0LPXCIBUwaMS5wGYanFipELi8meogxZlkKPl4fIXFqI9pDci/yFF9Sl7nGsAEyMIUGIxpMpHonapwqxW7BJDJ4AZ9FFnkKIUdhaOFBaXI+rBGG3cBI8fS5eL//sJKHS/76v3nmW3v8fz7xvVZf+WK1xWM3Wx9S86rnFgRAyzGdnXPzud925CK4arZE2fGgYJ4ti1ALLa0Wvrswv9Tzmx1vVfw1gQ3nh68g/piqyKlFM5U99A4rmRrIGPv5/mKihIkwTcLf71yu59AELMlvv5b3ChS4htPLHSjIaZV3Vm2Lqdy8xRin/AQTN8rra5hmxzETLIGzAMKMrrCLH3sgWo3AL2UWixc4SxvAdTXHzgTXXRaYarQOi3LDdaJ4TQwElilaePhgIx5YioAMyGjlIchWIsxNxGRp+NtuXmMLdo3OKLIJSbFUaz92HeBiV2tGIXm4FUtVho97cJ2sBvBmNIAaYfYsacJFnG++XJ4W8K+WKKc7uEBCVNYuyA7ega42JsHSii25f8d6ALc9rX6VJHL9UYwBxLNwqyPQH/NU8U9W91qemxeWNUJ33KNjF8Pj1L1wFNqcHQcLwEkf4tU+099mZQjxkONfaoQtZKd/qQ58tf5uttiKMVCayp35Ohh5OcFlwdzjNwgPAYahNU0dfdWK+fgPKU37mjujT0pusJVe8AA0Xgq6nzJ8jo3A9UVmwGt//kzDVKcsH+vBL9GAilvi1XvXVg4lGVox34Chv5QWGCBb+WZ0RS/Kdm3DXpE2VK3IHfhxaem1ExAjEmNnmDmWnpk1lP2+3AgjHOM4Kf804HX/0w3ZPvopQ1lLffy3uFKxZkgK9BX2XIHeX+Hpupx+x6n4NTrCkZOyiI0D0Kf8rKpPAyGq0Don7vGz9yR84Lq1y5Sc7uFjSABCvxQED0Cfa1p+snyIuLDhvF2Bun7bni7Vf9Imz9EIISWf68Pj28nMffLyTcBS3OfqPHUVTq3RW7zU55rXOUuQmq57cTmQ6wxjf+qz/I1BE0hdyyIkfBs+mMDsLuT0/emVEiUc3LVcQDV6FMteEpZTQuTCrFpfSY81wqUoADMhYJwapeqvORs4bRtTHEKZD5m7WVIcqQuMgDeJgr6FiV/4Y/NmDTLgVf4/QrxJ9TRPuhdqfPmvE6U5p4p5MXgRNe5PqESqL9eKiDxeEwruRR3mXVGqp1UjWz1gxc4KdqivAwx2fju3NKZFLjK4/e4m8xQc9iZdRLs7akl5var5NESC5d+NXKY7qoiZJUdUep3MY983TXxQ3DNb3lj+6PGzz6nPS/sLhF//fanL3kpuRBn3eN//+FN7bYTqKGASkWXv3OHZooKvd4exh2BxPVnzbMJonh+SxOmU7PTbyvkX4sgEGpLSoxxSFTbhVmuv7Ugu9GHFh2t9/5Vnt1FJigBa/uFZhqdYUik6KtDg9Otp6qODOo0DQuPLD8fYMvmgHBquUqKsdzprdH75Rx4QCygahFzHqDNmD4cEo/Nh2QpXhF6nV76yVBjEeAUetwzx/L8wgfKs/2N/JgNenIKzv+BdTvefkGj7F66wAbrXy//8FyU98gmAYfMyVSH2Zht0KrnFAhmsRvMyQQjUIzmgwsR+DR/TYFdHHmbekfmZAshcrf5WmeLi/1/8D5jBv7/1foV/r+lB2cu0L9T6FVOGS/ytnO39P78i5IfEKLv6zGb6jsGr+P8/6KjSe9vrKFqBRvAzL858N7s38/0nTIcV9MSJepv9HKolQblX7e0tUFXNz+YTPTNTPXGlJKetwBjAsQsUtqbojbyfj09i2kObcMd5og8fHAoDQv81IsGsIEzjvrMN2tVEg7NE4BIzWNBYSb2oD4meo2yi/QnF1LbtcZ7EFJ6aFz35d3NS8EzhnQpeXsb+erw2DPV9t6XsR51P0XzdebvQN/I8KkOXfI5Sv66Woexf+aU+kFj3w78JWQB5NTPPdgcjOzycjFprVyO6WkM4aUPMDPsMSUIU5FnpVDjvVIHtOCNQKowSBitis4nyhFvHTLF/laCUTbIeYOB2JEOyYMhMrE5YP+eNeRPjXtOe0PPMiE3qs41vmsyId9INZtmHoz2/HWsd4jLxNXYA9MZ3xldO1h0MIHi2PMSQNUaUHHTHJMb4d+3JNFSBc92mjsKiC+Qby1c3M/BfcHpojGbOk+Uhb1KZL+8bDb+6as/y+dVah+bl/2oPl5gE8tS18qGGXgLkj9EfS/6PUIpmLoa99tuA5WoLhKITlaMwDNkl3Dr4YQnye0jVxrQKlpOrn8XzxbmneT1PALoMBcHLJmPrmYPzznl9IsKCDBlnJ3y/gCBJmSTSOTwQTG+D/VFgTFEh2rPN4jzwPHmG2t1OTlrSUUEU19LzIJkOcfQAPynUiIqwIU3I/v0H4/ATcEvdhAzLD5P3i7kuGnT6yKjsjWKrgtCM10MsPmjBe6A7QDXRCtd6Og0nRFoxtCqkRY0e36rT1dpru0wg2hLXrghO2QK/c8jx2UFkkf+wdIvYJntZ1X91KqHzoySXSBz9/QhNapW/2HSXjaauJ11ipqJ5f/7eUn+oKNecwLfak2b9/hz/KuHks7WuRwHyXsbWvPbCxBuJ70e5mZC/l/+eTZdjk/7v62lJPeN/tg+3X2u2FTQxECNJYli2pY4hbzMOEu2meONOltc7sqOY+uf+YhtdfgGfTzInygpzZahkoks6Y3tF2LYch+/+qhILj208120LDRMNBwHXeh1poqIFPktqDMZ2lrvnMOtTFl3Ddgk4gRc38gVpyjGcFvO5QCpOQ9R2HUBY84MPR8ObQcn5BXBSyExsby1xIgHnVM3PqPg8Z00r2Gij8/WYm83LlnXqlC9zuiLjBV2UIepW+RCVtuI/g8JqKcE4FSI0bkWE4L9s1IAwRBOzmPBZ4gUMQ2RAGXZMvMMy85UGBPh1ausl7PgOTpOHpYp1UuboFAPcMnhS9oF2nGkQaLufJ8/K0+QC138pr442OpxBF4oGvfbsuzI665oFX24kOtC3TUo50Nn8+VoaWO/p9GuEiFRFLIMCvwQr7zQIw4km13GW1AS16bPphxaL32JUVWMvpBqWvNIogXZJrI/XTB0Apyg0BZnpOlCu7nOQwwX+EOJ3GztvIrFznpJ8Vp5dMRE4f9rH4/tt3jI4sidLud2FYd7ul0QY4lWj4M7xSU30plfZYMAbhmWeTj8HjhvIK+whprLSmg7+Y7NzZRGM+d9QH6FGr08GiqOYLCGh1QsR6PB+gtw7mD/ayO+K2Yqc69PwLRjW4tA1mQ9osOS86sAA+wAAAAAAAAAAAAZjRLDO7DG6i+iS3++pKXFOrwP0IZNOr8KZ8KiQEAAAAABhSHNr3DYTi7b0vQlFrQ5Gv2HCrmXYsrrUqUNMS0dPuDeEGrSO0q4uiURKdoiJjTXSEJn89KPGOr0PWYK2uKEsiWunQbSQLXK+avTHTY8b6eUN6eP7Y3aXCpAuesk/Y8ua1WmCFn4lsAg1T1aYZJfsVikTOevuTtFH883jcT0/RLur8Y/vgHcVN/4zKyXg3poJEw9X9n+mfayzHfXzk2pDMZtsfb6Xngy9wcvok/jwCBoKtULzdAZFbXWkkvUb039uhaid7+qtqFYh9D//UjUi3WAScrlm4nWedq46bbFElkAyvH5RTJgebyBpuKGOvsrx9Y+OjV6xS3cRBvsvCUUoUM9Q60Vz/Var95vPEK2sDjRFxxlyfFPc2WFzmRvHK1xV3OhekhO8hycpOEqQpUPe9GViwrZMuaqBMJpR/AYkmChHR1Smb211jKAsc6T9hqvLTFFrW7o+zQlctHMZQtNGPSV98oXF/jlMISQM84NyJS4oXaGgz7LiuTSXDpsM2S3pBT2axaOlq80Yzdje8d5wxZGb6FVk8HxwyVozAz12Nko+zsaI9ytaekTJYG9qPjWhAcKDWRBUQzg7zMcSgwaGMk7MBAIS2qZo8peJM/xnn2JmMDIG/vypQeUmLEg4vacv8LVnuuvyx7C3Vnc3eoTWpPtxxVxeB5/PW6fEA6TNRpg5li4i/jRBdMS9p4+NAF2vq3ZeEo9BQ6/3fWMdJJx4invsoVpVKfs7URmmVeMCM09XXItN+ZagvjQvj0LhKr1k/ktHLbyTKkbfDpMKP0weE/ajbpUYwcVB3Ki2JZp0NsaN/gNX3RrCBuLd20W8HI6g89EZCc6m5Jk7oI73Y72apga8cHZqxu/83VjKaeGMOpffhHpS4PjIYFeP2RoN+ehO9QzcC2uTsc0ST76RzKXnFwuQ+wdzX3Su+9+MImp/xMG0ZycD//39/7mzVf2PpRAGMve0jfZIEbKlwNPlAnBkAp1bu5VO4DqbETBGUN3bSNnVglcjm4zoFAdNE/cHcr5Pl9hafwB7IkiQPpziY8aDoOyfb8CnL02XfidXmO391rlG3RbucFQWzWtoXM/wVD3CfmKNST9XhxDEB7JSqZBWFk65pDq7dj4uFiDYwYYfoC34iRKkxvtdvO9j412xs11R5l8ie6iqwz39htlMsF3eQphKhmHYhJWRjgSrch7uRTG/iH6R5VzM0qqKJF0aZxjEasjo1D8nROPboj0O+W3pwZVH7u5pdF3Ti76GDRBPmIuhguN4+ySDhmu9KaCrovZCu8p9eg9kUmSzGBIcRZKnJO2Ls2XNr8ggJ1DadwdM1jrEfJXe7wGBMhtl15ApEvF9CiZ041+btzffLmdXYORFUI7S9CablqNRPMTXzX3C+XG/RHwdxw6kJePSMCqnRI33Nw/MpQ/2Iq6c0tp2zKWw4O0fzMC9WbZu3A7KBVQfWQdOE9rVuPS65Qtia1WtrRoTVJHIA+x4tazJlXc9Cd6qiga3POyFSY4foKSNrCUcdPWYzlAhZZcaYsT9CafRe0XFBPBMQrS4Vn5zBet8FlFbomW2L3hvpKvB1H7M/wHIrwMjnV+q0m+3WGVBXjCphBpAC5Bs8+3mETwv1Gkn30jjX46Z9D/c+oarqLcRPeiVMNcQd00roj6uSaBHH14VQJUwhduOiZ9n4AlAKhMyiXNljiwg2va+k/O3StWm2GXIJHraAhIDJaUA7x0i90dolnQSl4oy8HT8qPcsrnH+fZ65quF9FBT/xwe0BuPrWjX2E74XkRAVQiSGOGCW64lHOYROhHbwbj+A1T9Q7UlSUsbWno/zxRgRjADsObF7Xyn48XeAmns67IhGTGl/V/j27ZIOnUK0J4isB3K5bJE2LiMMCATqUCXQcr1x3fk/AFfQ7JX4wPznSBZMuYsWBB3I5gOy/pCiRvH1Wf0mUrL320ht7GYWkfGq69iH/zDZBnjYLGA8aib1fD3nlNsJDnLVJTJzlg02id5Ibfja6BOpQJBv1ON1VvXGFoK10urhdWYWuwXXzCGqmndhsAkYHFDNEVxpKvf6XKReYnnCFcjQFjzYiG3+2gf0y3wxiut6I/o41QZqKulznjyz/s6HYh0J2TewMnnvp1wVvnKEOL8KJfrs5Su16IZ31h40EZc51UofeHbHTvTpglmSyLEHMroqVBxsrKqkEUdwfKA1AIuaAjY+ZrTWg16OSg1d3JZPYlDY0AzvWH8FrGYFCNmVNZ+zax6YGQQelI/WI4fMCubfkg5Rz3Fq10Yy/mfDOdXY78FggNXnZxJ8l4feRSIMxirIx+cT0FtCnK9lOHrYKLitASIvtkJq8ZJIdAxUiWkY1BOkVejR0LcQlK6rG8afz8MEHwnIbLVzlrpkgFfDb7GiaCaK/t/dFjKjcqWH3M0naCbQiLOKhVunWYrXEn+MJJW5LKa2F9aiV/Ok2rg+mIMD+Bnd7C/P2HpMr+9jzsrtX4Yt1gtbhtaqZ7oJIITaOxI/UIDr2wPinxJPo3XDgH54mjHzLhpd03oBVhOR9k9BMlc0qF3n0RZGJCIMD/qrMkaKYMRBgT/cUmjnWaMYxYbJV8i7kWJtAExVVqPya6pws8kPS6zw0Yfe4q02XRlrkt+NfDuetIUHHNatB5rCBJxhCYbNJcKnT64yFJaMJYc3OuOQI5sFIHrTvx5Hgx8RUQgAALZ94rTW9FQ7mLDJgJ6iAHbT0vlB1JRtiNnk0/f77tWfRzDU7DqRvjTjb5I3hXazPzDgCWCqAyA20TdDq5wxMLCu/iuJTZaJYRqQZgvDzNnkhE0HsiFI+yhCnj7PO6QqZ99SSHD2p0aCcyHN+F8FbdXRSRSEmTWe3tzQTCmJ8tJ+Pp/Qn0uAfSYkn8czXfe9CHpoIUsCaFDTUUIfZAk3H5EWEIoUjGozaAfD9KDgJrUITyScszYn5ENHP0D9JpJWfn0EZHbLIir2FVCi130LTL4P2nQmbA/aWDy/Q2zj7iF2YPhq3ZJbQv3f/fiM88uwdKx5sRRL70AMi7HsiDHrU7GF3q2wAfiNfv6mLL9OVXg4UfA13RklP3THtsQ6jU/T3R6LyLVn9YJoXusCOJaPgZbEJ3/UMcu88WF4e8Jy29bKSkgvQSidEkpgVeXPp4atECFcYbayh+v0ubglTQbkSX2TwWEcP7V3xK3778NU6C2UY2pcfbmhmQgNzYuiL4XarE/pnFvxLz6+bQH0r2IZIz3FG5nWljdLjCl5bgfDMhyAGdOgXZaNUJDRwZHpOcIKgkFQIOuJOCGYsbnwCJ73JSIZ3OafDLMZ/ZDymmW1RiUPV9NY+gh+t4+08u59Ojcq08fRcLZr7GDElsKZT5k+6j6x9LuomT6rD2rk+SH+AKG8unhWC6Qx1Fqy92LbvGsDOBQXgOoVw880Yim1UE1if4Fq/Mcj+7EmjwrlIUr6XvJyOvUja9EShPyWJ8ZvaiBW8DNK2MDUyUxVhcfXaFLu5QlvXnr949iahFPkJbUfRC2rhFaJSSdwR//UhcX/Rvn30pSZPt98sQdh0BOo4DlnR0NoTZKYPGeRdmpkv+FTAJl1pmm+LD3xRT2jSUeO3TmKzEiuoD5sohMr8jGPnuLod7VGzocG3UFTweD9OUITF9cIw0EJrC3+G0AwuCAvzUJi4TyGS+/XjPjqQq/d+chR5lS4dyl+Guo3MA78Qu/JVToeKB8wYji9aW97WDw7e82/2dJMtWSnpZNc2yoDGDbADjdWcT1MvMuMGXgFjw3YJyGAqNYQCohw5t4n2iDXSP9qBj5pg7HnXnuavJFXGyBoqfPWEa72VJm+6ginK41W3pEB7tZI2mFIK8F3pMTsDIPgieDcR/LPUioMnSiniX1Y8WmJSvF3hg13fp2pTi7v6DQxgz4AAAAAAAAAAAAA==" alt="Ville de Latresne" loading="lazy">
-          <img src="../assets/bordeaux-montaigne-logo.png" alt="Université Bordeaux Montaigne" loading="lazy">
+          <img src="./assets/bordeaux-montaigne-logo.png" alt="Université Bordeaux Montaigne" loading="lazy">
         </div>
       </section>
 
-      <section class="panel-section future" aria-labelledby="future-title">
-        <h2 id="future-title">Points à venir</h2>
-        <div class="future-row"><span class="dot-swatch solution"></span><span>Solutions</span></div>
-        <div class="future-row"><span class="dot-swatch issue"></span><span>Problématiques / diagnostic</span></div>
-        <div class="future-row"><span class="dot-swatch quote"></span><span>Verbatims</span></div>
-      </section>
-
-      <p class="panel-note">Fond cartographique fourni par le groupe de travail. Arrêts recalés d’après les données Nouvelle-Aquitaine Mobilités publiées sur transport.data.gouv.fr.</p>
+      <footer class="panel-footer">
+        <p>Fond cartographique du groupe de travail. Arrêts issus des données de Nouvelle-Aquitaine Mobilités.</p>
+        <p>Ce site a été réalisé à l’aide de l’IA.</p>
+      </footer>
     </aside>
 
     <section class="map-region" aria-label="Carte interactive de Latresne">
-      <button class="panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="true">
+      <button class="panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">
         <span aria-hidden="true">☰</span><span class="sr-only">Afficher ou masquer la légende</span>
       </button>
 
-      <button class="video-button" id="intro-video-button" type="button" aria-haspopup="dialog">
+      <div class="demo-launchers">
+        <button type="button" class="demo-start" id="demo-start" aria-controls="demo-card" aria-expanded="false">Lancer la démo</button>
+        <button class="video-button" id="intro-video-button" type="button" aria-haspopup="dialog">
         <span class="video-button-icon" aria-hidden="true">▶</span>
         <span>Revoir la vidéo</span>
       </button>
+      </div>
+      <section class="demo-card" id="demo-card" aria-labelledby="demo-title" hidden>
+        <div class="demo-heading">
+          <span class="demo-phase" id="demo-phase"></span>
+          <button type="button" class="demo-quit" id="demo-quit" aria-label="Quitter la démo" title="Quitter la démo">×</button>
+        </div>
+        <div aria-live="polite">
+          <h2 id="demo-title"></h2>
+          <p class="demo-lead" id="demo-lead"></p>
+          <p id="demo-copy"></p>
+          <div class="demo-chart" id="demo-chart" hidden></div>
+        </div>
+        <progress id="demo-progress" aria-label="Progression de la démo" max="108" value="0"></progress>
+        <div class="demo-actions">
+          <button type="button" id="demo-prev">Précédent</button>
+          <button type="button" id="demo-pause">Pause</button>
+          <button type="button" id="demo-next">Suivant</button>
+        </div>
+      </section>
 
       <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Carte. Utilisez la molette ou les boutons pour zoomer, et faites glisser pour vous déplacer.">
         <div class="map-scene" id="map-scene">
           <img class="map-background" src="./assets/fond-latresne.jpg?v=20261124" width="2048" height="1160" alt="Fond cartographique stylisé de Latresne et de ses environs">
-          <svg id="map-overlay" viewBox="0 0 2048 1160" width="2048" height="1160" role="group" aria-label="Axes et arrêts de car interactifs">
+          <svg id="map-overlay" viewBox="0 0 2048 1160" width="2048" height="1160" role="group" aria-label="Figurés de la carte">
             <g id="water-layer" class="map-layer"></g>
             <g id="roads-layer" class="map-layer"></g>
-            <g id="cycle-layer" class="map-layer"><image href="./assets/pistes-cyclables.svg" width="2048" height="1160" pointer-events="none" aria-hidden="true"/></g>
             <g id="bus-layer" class="map-layer"></g>
-            <g id="future-layer" class="map-layer"></g>
+            <g id="cycle-layer" class="map-layer" aria-hidden="true"></g>
+            <g id="points-layer" class="map-layer"></g>
 
           </svg>
         </div>
 
-        <div class="popup" id="popup" role="dialog" aria-live="polite" hidden>
+        <div class="popup" id="popup" role="dialog" aria-labelledby="popup-title" hidden>
           <button type="button" class="popup-close" id="popup-close" aria-label="Fermer">×</button>
           <p class="popup-kicker" id="popup-kicker"></p>
           <h2 id="popup-title"></h2>
           <div id="popup-body" tabindex="0" role="region" aria-label="Contenu de la bulle, défilable"></div>
         </div>
+        <svg id="popup-connector" aria-hidden="true" hidden><line class="popup-leader"/></svg>
       </div>
 
       <div class="map-controls" aria-label="Commandes de la carte">
@@ -133,21 +152,21 @@
         </button>
       </div>
 
-      <div class="video-dialog" id="intro-video-dialog" role="dialog" aria-modal="true" aria-labelledby="intro-video-title" hidden>
+      <dialog class="video-dialog" id="intro-video-dialog" aria-labelledby="intro-video-title">
         <div class="video-card">
           <button type="button" class="video-close" id="intro-video-close" aria-label="Fermer">×</button>
           <p class="popup-kicker">Mobilités extérieures de Latresne</p>
           <h2 id="intro-video-title">Vidéo de présentation</h2>
-          <video id="intro-video" controls playsinline preload="metadata" style="display:block;width:100%;max-height:70vh;background:#111;border-radius:10px">
+          <video id="intro-video" controls playsinline preload="none" style="display:block;width:100%;max-height:70vh;background:#111;border-radius:10px">
             <source src="./assets/video-introduction-1080-audio.mp4" type="video/mp4">
             Votre navigateur ne permet pas de lire cette vidéo.
           </video>
         </div>
-      </div>
+      </dialog>
 
     </section>
   </main>
-  <script src="./app.js?v=20261206e"></script>
+  <script type="module" src="./app.js?v=20261208-verbatims1"></script>
 </body>
 </html>
 

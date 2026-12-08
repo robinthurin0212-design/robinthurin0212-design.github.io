@@ -1,3 +1,9 @@
+import { renderVerbatims } from './verbatims.js?v=1';
+import { initDemo } from './demo.js?v=5';
+import { roadCounts } from './comptages.js?v=20261207b';
+import { cyclePaths, isolatedCycleDots } from './pistes-cyclables.js?v=20261207d';
+import { sectorNotes } from './secteurs.js?v=20261207d';
+
 (() => {
   'use strict';
 
@@ -32,33 +38,39 @@
     ]
   };
 
-  // Coordonnées et dessertes issues des données officielles Nouvelle-Aquitaine
+  // Arrêts de lignes régulières issus des données officielles Nouvelle-Aquitaine
   // Mobilités. L'aire de covoiturage est représentée plus bas par ses deux
   // points de diagnostic et de solution, sans doublon d'arrêt blanc.
   const busStops = [
+    {name:'Le Marais', lat:44.812149, lon:-0.506700, lines:['474','481'], labelDx:18, labelY:12},
     {name:"Croix d’Ardit", lat:44.805107, lon:-0.498141, lines:['474'], labelDx:18, labelY:-13},
     {name:'La Seleyre', x:871, y:322, lines:['481'], labelDx:18, labelY:-13},
     {name:'Chemin de Coulon', x:890, y:420, lines:['481'], labelDx:18, labelY:-13},
     {name:'Les Carrières', x:918, y:591, lines:['481'], labelDx:18, labelY:-13},
-    {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], labelDx:18, labelY:-13, labelAnchor:'start'},
-    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:18, labelY:-13, labelAnchor:'start'},
-    // Ces trois arrêts sont calés visuellement sur les repères du fond fourni.
-    {name:'Aérocampus', x:1028, y:888, lines:['481'], labelDx:20, labelY:5},
-    {name:'Arcins', x:640, y:380, lines:[], labelDx:18, labelY:-13},
-    {name:'Collège Camille Claudel', x:1097, y:765, lines:[], school:true, labelDx:18, labelY:-13}
-  ];
-
-  // Arrêts TBM visibles dans le cadrage de Bouliac. Ils sont distingués des
-  // cars régionaux et ne sont volontairement pas interactifs.
-  const tbmStops = [
-    {name:'Le Marais', lat:44.81297, lon:-0.50703, lines:['S5'], labelDx:18, labelY:20}
+    {name:'Rond-point du 5 Décembre', x:980, y:772, lines:['481'], verbatim:'5dec', labelDx:-16, labelY:-15, labelAnchor:'end', pinLabel:true},
+    {name:"Chemin du Port de l’Homme", x:858, y:798, lines:['481'], labelDx:-15, labelY:-18, labelAnchor:'end', pinLabel:true},
+    {name:'Aérocampus', x:1028, y:888, lines:['481'], labelDx:20, labelY:5}
   ];
 
   const specialLocations = [
-    {name:'Aire de covoiturage', x:1007, y:983, labelDx:-26, labelY:5, labelAnchor:'end'},
-    {name:"Rond-point du chemin d’Arcins", x:653, y:405, labelDx:-26, labelY:5, labelAnchor:'end'},
-    {name:'Rond-point de la Seleyre', x:852, y:224, labelDx:-26, labelY:5, labelAnchor:'end'}
+    {key:'aire', name:'Aire de covoiturage', x:1007, y:983},
+    {key:'arcins', name:'Rond-point du chemin d’Arcins', x:653, y:405},
+    {key:'seleyre', name:'Rond-point de la Seleyre', x:852, y:224},
+    {key:'marie', name:'Rond-point Marie Blachère', x:806, y:806}
   ];
+
+  const sectorPhotos = {
+    aire: {
+      diagnostic:[['aire-diagnostic.webp', 1704, 860, 'Entrée actuelle de l’aire de covoiturage.']],
+      solution:[
+        ['pole-multimodal-vue-aerienne.webp', 1351, 1164, 'Vue aérienne de la proposition de pôle multimodal.'],
+        ['liaison-cyclable-projet.webp', 717, 480, 'Illustration de la liaison cyclable envisagée.']
+      ]
+    },
+    arcins: {
+      diagnostic:[['arcins-diagnostic.webp', 1259, 476, 'Vue du secteur du chemin d’Arcins.']]
+    }
+  };
 
   const roadStatsPoints = [
     {key:'d113', name:'D113', x:785, y:725},
@@ -68,17 +80,6 @@
 
   const singlePoints = [
     {
-      name:'Rond-point Marie Blachère',
-      x:806,
-      y:806,
-      className:'issue-core',
-      labelX:-24,
-      labelY:5,
-      labelAnchor:'end',
-      kicker:'Problématique / diagnostic',
-      body:'<p><strong>Timelapse</strong></p><p>Emplacement réservé. La vidéo sera intégrée dès sa réception.</p>'
-    },
-    {
       name:'Mairie',
       x:998,
       y:833,
@@ -86,8 +87,30 @@
       labelX:18,
       labelY:5,
       labelAnchor:'start',
-      kicker:'Porteur de parole',
-      body:'<p><strong>Statistiques du porteur de parole</strong></p><p>Données à intégrer : participation, thèmes exprimés et principaux verbatims.</p>'
+      kicker:'Verbatims',
+      body:renderVerbatims(['bourg','liberation'])
+    },
+    {
+      name:'Collège Camille Claudel',
+      x:1097,
+      y:765,
+      className:'quote-core',
+      labelX:18,
+      labelY:-13,
+      labelAnchor:'start',
+      kicker:'Verbatims',
+      body:renderVerbatims(['college'])
+    },
+    {
+      name:'Rond-point de Bouliac',
+      x:508,
+      y:63,
+      className:'quote-core',
+      labelX:17,
+      labelY:5,
+      labelAnchor:'start',
+      kicker:'Verbatims',
+      body:renderVerbatims(['bouliac'])
     }
   ];
 
@@ -99,12 +122,18 @@
   const popupTitle = $('#popup-title');
   const popupKicker = $('#popup-kicker');
   const popupBody = $('#popup-body');
+  const popupClose = $('#popup-close');
+  const connector = $('#popup-connector');
+  const leader = $('.popup-leader', connector);
   const panel = $('#panel');
   const panelToggle = $('#panel-toggle');
   let state = { scale: 1, x: 0, y: 0 };
   let dragging = false;
   let pointerStart = null;
   let viewStart = null;
+  let transformFrame = 0;
+  let activeMarker = null;
+  let dragPointer = null;
 
   function project(lat, lon) {
     const x = geo.left + ((lon - geo.lonMin) / (geo.lonMax - geo.lonMin)) * (geo.right - geo.left);
@@ -208,29 +237,13 @@
       t.textContent = item.text;
     });
 
-    const sourceComptage = '<p><a href="https://docs.google.com/document/d/1mKi_tQ0IGwCIGhgpXHdRAqSZUUNJEs37YHNZQm_r36A/edit?tab=t.kuy39nxvto6j" target="_blank" rel="noopener noreferrer">Source : Retour terrain Latresne, onglet Comptage</a></p>';
-    function countChart(title, rows, unit) {
-      const max = Math.max(...rows.map(row => row[1]));
-      return `<section class="accident-chart"><h3>${title}</h3><div class="chart-bars">${rows.map(([label,n]) => `<div class="count-row"><span>${label}</span><span class="chart-track"><span class="chart-bar" style="width:${n/max*100}%"></span></span><strong>${String(n).replace('.',',')}${unit}</strong></div>`).join('')}</div></section>`;
-    }
-    const roadData = {
-      d113: '<p>Répartition des véhicules comptés entre Marie Blachère et l’aire de covoiturage : 1 013 véhicules dans les deux sens sur 30 minutes de comptage, entre 17 h 16 et 17 h 55.</p>' +
-        countChart('Part des flux observés par direction', [['Vers l’aire de covoiturage',61.7], ['Vers Marie Blachère',38.3]], ' %') +
-        '<p>Au rond-point de la ZI des Augustins, sur un autre créneau de 30 minutes, le sens Bordeaux → Latresne représente 58,6 % des 1 104 passages comptés.</p>' + sourceComptage,
-      d10: '<p>Répartition des flux à l’aire de covoiturage de 17 h 30 à 18 h 30 : 727 véhicules dans les deux sens.</p>' +
-        countChart('Part des flux observés par direction', [['Vers Camblanes-et-Meynac',63.8], ['Depuis Camblanes-et-Meynac',36.2]], ' %') +
-        '<p>Sur le créneau distinct de 18 h à 18 h 30, les 468 passages se répartissent à 53,8 % vers Latresne et 46,2 % en sortie de Latresne.</p>' + sourceComptage,
-      d240: '<p>Route de Cénac : moyenne observée par minute sur deux créneaux distincts de cinq minutes.</p>' +
-        countChart('Cadence moyenne observée', [['Entrées · 8 h 40–8 h 45',12], ['Sorties · 8 h 46–8 h 51',4.8]], ' /min') +
-        '<p>Ces deux sens ont été observés à des horaires différents : ils ne constituent pas une répartition simultanée du trafic. Entre 8 h 21 et 8 h 51, la moyenne des deux sens réunis était de 10,9 véhicules par minute.</p>' + sourceComptage
-    };
     roadStatsPoints.forEach(item => {
       const {x,y} = item;
-      const g = markerGroup(layer, x, y, `Statistiques ${item.name}`, () => openPopup({
-        kicker:'Données de mobilité',
+      const g = markerGroup(layer, x, y, `Statistiques ${item.name}`, event => openPopup({
+        kicker:'Comptages routiers',
         title:item.name,
-        body:roadData[item.key]
-      }, g), 'road-stat-marker');
+        body:roadCounts[item.key]
+      }, g, event), 'road-stat-marker');
       el('circle', {cx:0, cy:0, r:22, class:'hit'}, g);
       el('circle', {cx:0, cy:0, r:18, class:'focus-ring'}, g);
       el('circle', {cx:0, cy:0, r:15, class:'road-stat-halo'}, g);
@@ -241,134 +254,106 @@
 
   }
 
-  function renderDirectionArrows(layer) {
-    // Deux sens sur chaque branche des axes colorés, jamais sur les voies du fond.
-    const arms = [
-      {place:'Chemin d’Arcins', x:627,y:357,angle:62,road:'D113',
-       forward:'D113, Bordeaux vers Latresne : 647 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.',
-       reverse:'D113, Latresne vers Bordeaux : 457 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.'},
-      {place:'Chemin d’Arcins', x:680,y:468,angle:66,road:'D113',
-       forward:'D113, Bordeaux vers Latresne : 647 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.',
-       reverse:'D113, Latresne vers Bordeaux : 457 véhicules en 30 minutes au rond-point de la ZI des Augustins / chemin d’Arcins.'},
-      {place:'Marie Blachère', x:861,y:870,angle:45,road:'D113',
-       forward:'Marie Blachère vers l’aire de covoiturage : 625 véhicules en 30 minutes de comptage, entre 17 h 16 et 17 h 55.',
-       reverse:'Aire de covoiturage vers Marie Blachère : 388 véhicules en 30 minutes de comptage, entre 17 h 16 et 17 h 55.'},
-      {place:'La Seleyre',x:845,y:166,angle:81,road:'D10'},
-      {place:'La Seleyre',x:875,y:350,angle:81,road:'D10'},
-      {place:'Aire de covoiturage',x:1017,y:920,angle:96,road:'D10',
-       forward:'Au niveau de l’aire de covoiturage, le comptage sur la D10 indique 216 sorties de Latresne entre 18 h et 18 h 30 et 464 passages vers Camblanes-et-Meynac entre 17 h 30 et 18 h 30.',
-       reverse:'Au niveau de l’aire de covoiturage, le comptage sur la D10 indique 252 passages vers Latresne entre 18 h et 18 h 30 et 263 sorties de Camblanes entre 17 h 30 et 18 h 30.'},
-      {place:'Aire de covoiturage',x:1068,y:1071,angle:62,road:'D10',
-       forward:'Vers Camblanes-et-Meynac : 464 de 17 h 30 à 18 h 30. Sorties de Latresne : 216 de 18 h à 18 h 30.',
-       reverse:'Depuis Camblanes : 263 de 17 h 30 à 18 h 30. Vers Latresne : 252 de 18 h à 18 h 30.'},
-      {place:'Route de Cénac — Aérocampus',x:1070,y:914,angle:19,road:'D240',
-       forward:'En direction de Cénac : 24 voitures sorties de Latresne entre 8 h 46 et 8 h 51. Sur les deux sens réunis : 326 voitures de 8 h 21 à 8 h 51.',
-       reverse:'En direction de Latresne : 60 voitures entrées dans Latresne entre 8 h 40 et 8 h 45. Sur les deux sens réunis : 326 voitures de 8 h 21 à 8 h 51.'}
-    ];
-    arms.forEach(arm => [-1,1].forEach((direction,i) => {
-      const theta=arm.angle*Math.PI/180, offset=i ? 5.5 : -5.5;
-      const x=arm.x-Math.sin(theta)*offset, y=arm.y+Math.cos(theta)*offset;
-      const value=direction===1 ? arm.forward : arm.reverse;
-      const label=`Comptage ${arm.road} — ${arm.place}, vers le ${direction===1 ? 'sud-est' : 'nord-ouest'}`;
-      const g=markerGroup(layer,x,y,label,()=>openPopup({kicker:'Comptage directionnel',title:label,body:value ? `<p>${value}</p><p>Source : Retour terrain Latresne, onglet Comptage.</p>` : '<p>Comptage pour ce sens à renseigner.</p>'},g),'direction-marker');
-      // Dessiner les coordonnées tournées directement : le style des marqueurs
-      // désactive les transformations CSS des descendants.
-      const a=theta+(direction===-1?Math.PI:0), c=Math.cos(a), sn=Math.sin(a);
-      const coords=[[-9,-4],[1,-4],[1,-8],[10,0],[1,8],[1,4],[-9,4]]
-        .map(([px,py])=>[(px*c-py*sn)*.7,(px*sn+py*c)*.7]);
-      el('path',{d:coords.map(([px,py],j)=>`${j?'L':'M'} ${px} ${py}`).join(' ')+' Z',class:'direction-arrow'},g);
-    }));
-  }
-
   function renderBus() {
     const layer = $('#bus-layer');
     busStops.forEach(stop => {
       const [x,y] = Number.isFinite(stop.x) ? [stop.x, stop.y] : project(stop.lat, stop.lon);
-      const g = stop.school ? markerGroup(layer, x, y, stop.name, () => openPopup({kicker:'Verbatims', title:stop.name, body:'<p>Les verbatims du collège seront ajoutés ici.</p><p><em>Sujet à développer avec le groupe scolarité.</em></p>'}, g)) : el('g', {class:'stop-marker', transform:`translate(${x} ${y})`, 'aria-label':`Arrêt de car ${stop.name}, lignes ${stop.lines.join(', ')}`}, layer);
+      const lines = stop.lines.join(' · ');
+      const g = stop.verbatim
+        ? markerGroup($('#points-layer'),x,y,`Arrêt de car et verbatim : ${stop.name}`,event=>openPopup({
+            kicker:'Arrêt de car et verbatim', title:stop.name, type:'verbatim',
+            body:`<p class="verbatim-bus">Ligne de car ${lines}</p>`+renderVerbatims([stop.verbatim])
+          },g,event),'stop-marker stop-quote')
+        : el('g', {
+            class:'stop-marker',
+            transform:`translate(${x} ${y})`,
+            'aria-label':`Arrêt de car ${stop.name} (${stop.lines.join(', ')})`
+          },layer);
+      if (stop.pinLabel) g.setAttribute('data-pinned-label', '');
       const title = el('title', {}, g);
-      title.textContent = stop.lines.length ? `${stop.name} — ${stop.lines.join(' · ')}` : stop.name;
-      if (stop.school) { el('circle', {cx:0,cy:0,r:18,class:'hit'}, g); el('circle', {cx:0,cy:0,r:13,class:'focus-ring'}, g); el('circle', {cx:0,cy:0,r:9,class:'special-core quote-core'}, g); }
-      else el('circle', {cx:0,cy:0,r:7.5,class:'stop-core'}, g);
+      title.textContent = `${stop.name} — ${lines}`;
+      if (stop.verbatim) {
+        el('circle', {cx:0, cy:0, r:17, class:'hit'}, g);
+        el('circle', {cx:0, cy:0, r:15, class:'focus-ring'}, g);
+        el('circle', {cx:0, cy:0, r:11, class:'hybrid-quote-ring'}, g);
+      }
+      el('circle', {cx:0, cy:0, r:7.5, class:'stop-core'}, g);
       const labelX = stop.labelDx ?? 13;
       const labelY = stop.labelY ?? -9;
       const labelAnchor = stop.labelAnchor || 'start';
       const nameLabel = el('text', {x:labelX, y:labelY, class:'stop-name-label', 'text-anchor':labelAnchor}, g);
       nameLabel.textContent = stop.name;
-      if (stop.lines.length) {
-        const lineLabel = el('text', {x:labelX, y:labelY + 17, class:'stop-lines-label', 'text-anchor':labelAnchor}, g);
-        lineLabel.textContent = stop.lines.join(' · ');
-      }
-    });
-
-    tbmStops.forEach(stop => {
-      const [x,y] = Number.isFinite(stop.x) ? [stop.x, stop.y] : project(stop.lat, stop.lon);
-      const g = el('g', {class:'stop-marker tbm-stop-marker', transform:`translate(${x} ${y})`, 'aria-label':`Arrêt TBM ${stop.name}, ligne ${stop.lines.join(', ')}`}, layer);
-      const title = el('title', {}, g);
-      title.textContent = `${stop.name} — TBM ${stop.lines.join(' · ')}`;
-      el('circle', {cx:0, cy:0, r:8, class:'stop-core tbm'}, g);
-      const labelX = stop.labelDx ?? 14;
-      const labelY = stop.labelY ?? -9;
-      const labelAnchor = stop.labelAnchor || 'start';
-      const nameLabel = el('text', {x:labelX, y:labelY, class:'stop-name-label tbm-label', 'text-anchor':labelAnchor}, g);
-      nameLabel.textContent = stop.name;
-      const lineLabel = el('text', {x:labelX, y:labelY + 17, class:'stop-lines-label tbm-lines-label', 'text-anchor':labelAnchor}, g);
-      lineLabel.textContent = `TBM · ${stop.lines.join(' · ')}`;
+      const lineLabel = el('text', {x:labelX, y:labelY + 17, class:'stop-lines-label', 'text-anchor':labelAnchor}, g);
+      lineLabel.textContent = lines;
     });
   }
 
-  function renderSpecialPoints() {
-    const layer = $('#future-layer');
-    specialLocations.forEach(location => {
-      const [x,y] = Number.isFinite(location.lat)
-        ? project(location.lat, location.lon)
-        : [location.x, location.y];
-      const points = [
-        {x:x-10, type:'solution', className:'solution-core', kicker:'Solution', body:`<p>Point solution pour ${location.name.toLowerCase()}. Les informations détaillées seront ajoutées ensuite.</p>`},
-        {x:x+10, type:'diagnostic', className:'issue-core', kicker:'Problématique / diagnostic', body:`<p>Point de diagnostic pour ${location.name.toLowerCase()}. Les informations détaillées seront ajoutées ensuite.</p>`}
-      ];
-      if (location.name === 'Aire de covoiturage') {
-        points[0].body = `<p><a href="https://docs.google.com/document/d/1t1pL2t-FQG0m3zJpVriGhdVsr2HWYmhnUqTqJ3mEXFA/edit?tab=t.0" target="_blank" rel="noopener noreferrer">Découvrir le projet détaillé du pôle de covoiturage</a></p>
-          <p>Une entrée en bois, des arceaux et une signalétique rendent l’aire existante plus accueillante et visible.</p>
-          <figure class="popup-photo"><img src="./assets/aire-covoiturage-choisie.webp" width="1704" height="860" alt="Illustration de l’entrée du pôle multimodal" loading="eager"><figcaption>Une entrée identifiable pour le pôle multimodal.</figcaption></figure>
-          <p>Une liaison cyclable détachée de la départementale est envisagée vers la piste existante au nord, sous réserve d’étude. <em>Sujet à développer avec le groupe cyclabilité.</em></p>
-          <figure class="popup-photo"><img src="./assets/liaison-cyclable-projet.webp" width="717" height="480" alt="Illustration d’une voie cyclable" loading="eager"><figcaption>Illustration de la liaison cyclable envisagée.</figcaption></figure>
-          <p>Cette vue illustre l’organisation possible du pôle, du stationnement et des cheminements.</p>
-          <figure class="popup-photo"><img src="./assets/pole-multimodal-vue-aerienne.webp" width="1351" height="1164" alt="Vue aérienne du projet de pôle multimodal" loading="eager"><figcaption>Vue aérienne du projet de pôle multimodal.</figcaption></figure>`;
-        points[1].body = `<p>Vue actuelle de l’aire de covoiturage.</p><figure class="popup-photo"><img src="./assets/aire-diagnostic.webp" alt="Entrée actuelle de l’aire de covoiturage de Latresne" loading="eager"></figure>`;
-      } else if (location.name === 'Rond-point du chemin d’Arcins') {
-        points[0].body = `<p><a href="https://docs.google.com/document/d/1t1pL2t-FQG0m3zJpVriGhdVsr2HWYmhnUqTqJ3mEXFA/edit?tab=t.15aeipy943ph" target="_blank" rel="noopener noreferrer">Découvrir les options du pôle nord et l’étude foncière</a></p>
-          <p>Un pôle nord pourrait être envisagé près du chemin d’Arcins, sur un terrain privé, sous réserve de l’accord du propriétaire et d’études de faisabilité. La Seleyre est une autre option pour ce même pôle.</p>
-          <figure class="popup-photo"><img src="./assets/aire-covoiturage-choisie.webp" alt="Illustration de référence du pôle sud et de ses aménagements en bois" loading="eager"><figcaption>Référence visuelle : projet du pôle sud, à adapter au site retenu au nord.</figcaption></figure>
-          <p><em>Sujet à développer avec les groupes stationnement et cyclabilité.</em></p>`;
-        points[1].body = `<p>Vue du secteur du chemin d’Arcins.</p><figure class="popup-photo"><img src="./assets/arcins-diagnostic.webp" alt="Vue du secteur du chemin d’Arcins" loading="eager"></figure>`;
-      } else if (location.name === 'Rond-point de la Seleyre') {
-        points[0].body = `<p><a href="https://docs.google.com/document/d/1t1pL2t-FQG0m3zJpVriGhdVsr2HWYmhnUqTqJ3mEXFA/edit?tab=t.15aeipy943ph" target="_blank" rel="noopener noreferrer">Découvrir les options du pôle nord et l’étude foncière</a></p>
-          <p>Le parking des commerces à La Seleyre constitue une autre option pour le pôle nord, à étudier avec les propriétaires et commerçants.</p>
-          <figure class="popup-photo"><img src="./assets/aire-covoiturage-choisie.webp" alt="Illustration de référence du pôle sud et de ses aménagements en bois" loading="eager"><figcaption>Référence visuelle : projet du pôle sud, à adapter au site retenu au nord.</figcaption></figure>
-          <p><em>Sujet à développer avec les groupes stationnement et cyclabilité.</em></p>`;
+  function renderCycle() {
+    const layer = $('#cycle-layer');
+    const paths = cyclePaths.map(d => el('path', {d, class:'cycle-bed'}, layer));
+    const dots = [];
+    paths.forEach(path => {
+      const length = path.getTotalLength();
+      const segments = Math.max(1, Math.round(length / 13.4));
+      for (let index = 0; index <= segments; index += 1) {
+        const {x, y} = path.getPointAtLength(index * length / segments);
+        dots.push([x, y]);
       }
-      points.forEach(point => {
-        const label = `${location.name} — ${point.type}`;
-        const g = markerGroup(layer, point.x, y, label, () => openPopup({kicker:point.kicker, title:location.name, body:point.body}, g));
-        el('circle', {cx:0, cy:0, r:16, class:'hit'}, g);
-        el('circle', {cx:0, cy:0, r:12, class:'focus-ring'}, g);
-        el('circle', {cx:0, cy:0, r:8, class:`special-core ${point.className}`}, g);
-      });
-      const title = el('text', {
-        x:x + (location.labelDx ?? 24),
-        y:y + (location.labelY ?? 5),
-        class:'marker-label',
-        'text-anchor':location.labelAnchor || 'start'
-      }, layer);
+    });
+    dots.push(...isolatedCycleDots);
+    dots.forEach(([cx, cy]) => el('circle', {cx, cy, r:3.6, class:'cycle-dot'}, layer));
+    return dots;
+  }
+
+  function renderSectorNote(location, type, counterpart) {
+    const note = sectorNotes[location.key];
+    const diagnostic = type === 'diagnostic';
+    const label = diagnostic ? 'Diagnostic' : 'Solution';
+    const section = diagnostic ? 'diagnostic' : 'solution';
+    const href = note.document + (note[section + 'Anchor'] || '');
+    const photos = sectorPhotos[location.key]?.[type] ?? [];
+    const images = photos.map(([file, width, height, caption]) =>
+      `<figure class="popup-photo">
+        <img src="./assets/${file}" width="${width}" height="${height}" alt="${caption}" loading="lazy" decoding="async">
+        <figcaption>${caption}</figcaption>
+      </figure>`).join('');
+    const body = `${diagnostic ? `<h3>Observations sur la carte</h3><p>${note.observation}</p><h3>Diagnostic</h3>` : ''}
+      <p>${note[type]}</p>
+      <div class="popup-actions">
+        <a href="${href}" target="_blank" rel="noopener noreferrer">Lire la fiche sur Google Docs</a>
+        <button class="related-note" type="button">${diagnostic ? 'Voir la solution' : 'Revoir le diagnostic'}</button>
+      </div>
+      ${images}`;
+    return {kicker:label, title:location.name, body, type, counterpart};
+  }
+
+  function renderSpecialPoints() {
+    const layer = $('#points-layer');
+    specialLocations.forEach(location => {
+      const {x, y} = location;
+      const pair = {};
+      [['diagnostic', 'Diagnostic', 'issue-core', 13], ['solution', 'Solution', 'solution-core', -13]].forEach(
+        ([type, label, core, offset]) => {
+          const g = markerGroup(layer, x + offset, y, `${label} · ${location.name}`, event => {
+            const other = pair[type === 'diagnostic' ? 'solution' : 'diagnostic'];
+            openPopup(renderSectorNote(location, type, other), g, event);
+          });
+          pair[type] = g;
+          el('circle', {cx:0, cy:0, r:12.5, class:'hit'}, g);
+          el('circle', {cx:0, cy:0, r:11, class:'focus-ring'}, g);
+          el('circle', {cx:0, cy:0, r:8, class:`special-core ${core}`}, g);
+        }
+      );
+      const title = el('text', {x:x-30, y:y+5, class:'marker-label', 'text-anchor':'end'}, layer);
       title.textContent = location.name;
     });
 
     singlePoints.forEach(point => {
-      const g = markerGroup(layer, point.x, point.y, point.name, () => openPopup({
+      const g = markerGroup(layer, point.x, point.y, point.name, event => openPopup({
         kicker:point.kicker,
         title:point.name,
-        body:point.body
-      }, g));
+        body:point.body, type:'verbatim'
+      }, g, event));
       el('circle', {cx:0, cy:0, r:18, class:'hit'}, g);
       el('circle', {cx:0, cy:0, r:13, class:'focus-ring'}, g);
       el('circle', {cx:0, cy:0, r:9, class:`special-core ${point.className}`}, g);
@@ -383,72 +368,103 @@
   }
 
   function markerGroup(parent, x, y, label, handler, extraClass = '') {
-    const group = el('g', {class:`interactive-marker ${extraClass}`.trim(), transform:`translate(${x} ${y})`, role:'button', tabindex:'0', 'aria-label':label}, parent);
-    // Point géométrique indépendant des textes accolés au marqueur : la pointe
-    // de la bulle vise ainsi toujours le centre du cercle cliqué.
-    el('circle', {cx:0, cy:0, r:.1, class:'popup-anchor', 'aria-hidden':'true'}, group);
-    group.addEventListener('click', event => { event.stopPropagation(); handler(); });
+    const group = el('g', {
+      class:`interactive-marker ${extraClass}`.trim(), transform:`translate(${x} ${y})`,
+      role:'button', tabindex:'0', 'aria-label':label, 'aria-controls':'popup', 'aria-expanded':'false'
+    }, parent);
+    el('circle', {cx:0, cy:0, r:1, class:'popup-anchor', 'aria-hidden':'true'}, group);
+    group.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch') event.preventDefault();
+    });
+    group.addEventListener('click', event => { event.stopPropagation(); handler(event); });
     group.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handler(); }
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handler(event);
+      }
     });
     return group;
   }
 
-  function openPopup(content, anchor) {
+  function openPopup(content, anchor, event) {
+    activeMarker?.setAttribute('aria-expanded', 'false');
+    activeMarker = anchor;
+    anchor.setAttribute('aria-expanded', 'true');
+    popup.dataset.kind = content.type || '';
     popupKicker.textContent = content.kicker;
     popupTitle.textContent = content.title;
+    pauseVerbatims();
     popupBody.innerHTML = content.body;
-    popupBody.scrollTop = 0;
     popup.hidden = false;
-    const viewportRect = viewport.getBoundingClientRect();
-    const anchorTarget = anchor.querySelector('.popup-anchor') || anchor;
-    const anchorRect = anchorTarget.getBoundingClientRect();
-    const anchorX = anchorRect.left - viewportRect.left + anchorRect.width / 2;
-    const anchorY = anchorRect.top - viewportRect.top + anchorRect.height / 2;
-    const margin = 16;
-    const maxX = viewportRect.width - popup.offsetWidth - margin;
-    const x = Math.max(margin, maxX / 2 + margin / 2);
-    const maxY = viewportRect.height - popup.offsetHeight - margin;
-    let y = Math.max(margin, maxY / 2 + margin / 2);
-    // Éviter, quand l'espace le permet, de masquer le point visé.
-    if (anchorX >= x && anchorX <= x + popup.offsetWidth &&
-        anchorY >= y && anchorY <= y + popup.offsetHeight) {
-      if (anchorY - popup.offsetHeight - 18 >= margin) y = anchorY - popup.offsetHeight - 18;
-      else if (anchorY + 18 <= maxY) y = anchorY + 18;
-    }
-    popup.style.left = `${x}px`;
-    popup.style.top = `${y}px`;
-    let connector = $('#popup-connector');
-    if (!connector) {
-      connector = document.createElementNS(svgNS, 'svg');
-      connector.id = 'popup-connector';
-      connector.setAttribute('aria-hidden', 'true');
-      viewport.appendChild(connector);
-    }
-    connector.replaceChildren();
-    const startX=Math.max(x+14, Math.min(anchorX,x+popup.offsetWidth-14));
-    const startY=anchorY<y ? y : anchorY>y+popup.offsetHeight ? y+popup.offsetHeight : Math.max(y+14,Math.min(anchorY,y+popup.offsetHeight-14));
-    const edgeX=anchorY>=y && anchorY<=y+popup.offsetHeight ? (anchorX<x ? x : x+popup.offsetWidth) : startX;
-    el('line',{x1:edgeX,y1:startY,x2:anchorX,y2:anchorY,class:'popup-leader'},connector);
-    const angle=Math.atan2(anchorY-startY,anchorX-edgeX), size=8;
-    const leftX=anchorX-size*Math.cos(angle-.5), leftY=anchorY-size*Math.sin(angle-.5);
-    const rightX=anchorX-size*Math.cos(angle+.5), rightY=anchorY-size*Math.sin(angle+.5);
-    el('path',{d:`M ${anchorX} ${anchorY} L ${leftX} ${leftY} L ${rightX} ${rightY} Z`,fill:'#f8f7f0'},connector);
-    connector.removeAttribute('hidden');
+    popupBody.scrollTop = 0;
+    $('.related-note', popupBody)?.addEventListener('click', event => {
+      event.stopPropagation();
+      content.counterpart.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+    });
+    positionPopup();
+    if (event.type === 'keydown' || event.detail === 0) popupClose.focus({preventScroll:true});
   }
 
-  function closePopup() {
-    popup.hidden = true;
-    const connector = $('#popup-connector');
-    if (connector) {
-      connector.replaceChildren();
-      connector.setAttribute('hidden', '');
+  function positionPopup() {
+    if (!activeMarker) return;
+    const rect = viewport.getBoundingClientRect();
+    const point = $('.popup-anchor', activeMarker).getBoundingClientRect();
+    const anchorX = point.left + point.width / 2 - rect.left;
+    const anchorY = point.top + point.height / 2 - rect.top;
+    const width = popup.offsetWidth;
+    const height = popup.offsetHeight;
+    const margin = 14;
+    const gap = 32;
+    const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+    const maxX = rect.width - width - margin;
+    const maxY = rect.height - height - margin;
+    let x = clamp(anchorX - width / 2, margin, maxX);
+    let y = clamp(anchorY - height / 2, margin, maxY);
+
+    if (anchorX + gap <= maxX) x = anchorX + gap;
+    else if (anchorX - gap - width >= margin) x = anchorX - gap - width;
+    else if (anchorY + gap <= maxY) y = anchorY + gap;
+    else if (anchorY - gap - height >= margin) y = anchorY - gap - height;
+
+    x = clamp(x,margin,maxX);
+    y = clamp(y,margin,maxY);
+    popup.style.left = `${x}px`;
+    popup.style.top = `${y}px`;
+    const edgeX = clamp(anchorX, x, x + width);
+    const edgeY = clamp(anchorY, y, y + height);
+    const leaderVisible = Math.hypot(anchorX - edgeX, anchorY - edgeY) > 6;
+    connector.toggleAttribute('hidden', !leaderVisible);
+    if (leaderVisible) {
+      leader.setAttribute('x1', edgeX);
+      leader.setAttribute('y1', edgeY);
+      leader.setAttribute('x2', anchorX);
+      leader.setAttribute('y2', anchorY);
     }
-    popup.classList.remove('popup--below');
+  }
+
+  function pauseVerbatims(except = null) {
+    for (const player of popupBody.querySelectorAll('audio')) if (player !== except && !player.paused) player.pause();
+  }
+  popupBody.addEventListener('play',event=>{
+    if (event.target instanceof HTMLAudioElement) pauseVerbatims(event.target);
+  },true);
+
+  function closePopup(restoreFocus = false) {
+    if (popup.hidden) return;
+    pauseVerbatims();
+    popup.hidden = true;
+    connector.setAttribute('hidden', '');
+    activeMarker?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) activeMarker?.focus({preventScroll:true});
+    activeMarker = null;
   }
 
   function applyTransform() {
-    scene.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+    if (transformFrame) return;
+    transformFrame = requestAnimationFrame(() => {
+      scene.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`;
+      transformFrame = 0;
+    });
   }
 
   function fitView() {
@@ -457,17 +473,23 @@
     // que de laisser de grandes bandes vides au-dessus et au-dessous.
     const fitScale = Math.max(rect.width / WIDTH, rect.height / HEIGHT);
     state.scale = fitScale * 1.02;
-    state.x = (rect.width - WIDTH * state.scale) / 2;
+    const centerX = rect.width < 630 ? 853 : WIDTH / 2;
+    state.x = rect.width / 2 - centerX * state.scale;
     state.y = (rect.height - HEIGHT * state.scale) / 2;
     applyTransform();
     closePopup();
+  }
+
+  function boundScale(scale) {
+    const fitScale = Math.min(viewport.clientWidth / WIDTH, viewport.clientHeight / HEIGHT);
+    return Math.max(Math.min(.36, fitScale), Math.min(scale, 3.4));
   }
 
   function zoomAt(factor, clientX, clientY) {
     const rect = viewport.getBoundingClientRect();
     const px = clientX - rect.left;
     const py = clientY - rect.top;
-    const nextScale = Math.max(.36, Math.min(state.scale * factor, 3.4));
+    const nextScale = boundScale(state.scale * factor);
     const worldX = (px - state.x) / state.scale;
     const worldY = (py - state.y) / state.scale;
     state.x = px - worldX * nextScale;
@@ -481,24 +503,29 @@
   // Déplace seulement les étiquettes : les coordonnées des points restent fixes.
   function arrangeMapLabels(cycleDots = []) {
     const svg = document.querySelector('#map-overlay');
-    const scale = Math.abs(svg.getScreenCTM().a);
+    const scale = Math.abs(svg.getScreenCTM()?.a ?? 0);
     if (!scale) return;
     // Ces quatre noms sont volontairement ancrés à gauche, même si celui
     // d'Arcins passe sur la piste, conformément au choix cartographique.
     const fixedNames = new Set(['Aire de covoiturage','Rond-point du chemin d’Arcins','Rond-point de la Seleyre','Rond-point Marie Blachère']);
-    const pinned = [...svg.querySelectorAll('#future-layer .marker-label')].filter(el => fixedNames.has(el.textContent));
+    const pinned = [...svg.querySelectorAll('#points-layer .marker-label')].filter(el => fixedNames.has(el.textContent));
     const labels = [...pinned];
     svg.querySelectorAll('.stop-marker').forEach(g => {
       const texts = [...g.querySelectorAll('text')];
       if (!texts.length) return;
       const wrapper = el('g', {class:'label-placement'}, g);
       texts.forEach(t => wrapper.appendChild(t));
+      if (g.hasAttribute('data-pinned-label')) pinned.push(wrapper);
       labels.push(wrapper);
     });
-    labels.push(...[...svg.querySelectorAll('#future-layer .marker-label, .road-label')].filter(el => !pinned.includes(el)));
+    labels.push(...[...svg.querySelectorAll('#points-layer .marker-label, .road-label')].filter(el => !pinned.includes(el)));
     const rect = node => { const r=node.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom}; };
     const view=rect(viewport);
-    const blocked=[...svg.querySelectorAll('.stop-core,.special-core,.road-stat-core,.direction-arrow')].map(n=>{let b=rect(n);return {l:b.l-3*scale,t:b.t-3*scale,r:b.r+3*scale,b:b.b+3*scale}});
+    const blocked = [...pinned, ...svg.querySelectorAll('.stop-core, .special-core, .road-stat-core')].map(node => {
+      const box = rect(node);
+      const pad = 3 * scale;
+      return {l:box.l-pad, t:box.t-pad, r:box.r+pad, b:box.b+pad};
+    });
     const matrix = svg.getScreenCTM();
     cycleDots.forEach(([x,y]) => {
       const p=new DOMPoint(x,y).matrixTransform(matrix), pad=6*scale;
@@ -507,9 +534,9 @@
     const collides=(a,b)=>a.l<b.r+2*scale && a.r>b.l-2*scale && a.t<b.b+2*scale && a.b>b.t-2*scale;
     for (const item of labels) {
       const b=rect(item); if(!b.r || b.r===b.l) continue;
-      if (pinned.includes(item)) { blocked.push(b); continue; }
+      if (pinned.includes(item)) continue;
       let chosen=null;
-      for(let radius=0;radius<=90 && !chosen;radius+=10) {
+      for(let radius=0;radius<=20 && !chosen;radius+=5) {
         const count=radius===0?1:24;
         for(let k=0;k<count;k++){
           const angle=k*2*Math.PI/count;
@@ -538,40 +565,27 @@
 
   renderWater();
   renderRoads();
-  const addedCycleDots = [[905,490],[907,502],[909,514],[911,526],[912,538],[914,550],[916,562],[918,574]];
-  addedCycleDots.forEach(([x,y]) => el('circle', {cx:x,cy:y,r:3.5,fill:'#78f239',stroke:'#2a6023','stroke-width':1.6,'pointer-events':'none'}, $('#cycle-layer')));
+  const cycleDots = renderCycle();
   renderBus();
   renderSpecialPoints();
 
   const introDialog = $('#intro-video-dialog');
   const introButton = $('#intro-video-button');
   const introVideo = $('#intro-video');
-  let introCloseTimer;
-  function closeIntro() {
-    introVideo.pause();
-    introDialog.classList.remove('is-visible');
-    clearTimeout(introCloseTimer);
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
-    introCloseTimer = setTimeout(() => {
-      introDialog.hidden = true;
-      introButton.focus({preventScroll:true});
-    }, delay);
-  }
-  introButton.addEventListener('click', () => {
-    clearTimeout(introCloseTimer);
-    introDialog.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => introDialog.classList.add('is-visible')));
-    $('#intro-video-close').focus({preventScroll:true});
+  introButton.addEventListener('click', () => introDialog.showModal());
+  $('#intro-video-close').addEventListener('click', () => introDialog.close());
+  introDialog.addEventListener('click', event => {
+    if (event.target === introDialog) introDialog.close();
   });
-  $('#intro-video-close').addEventListener('click', closeIntro);
-  introDialog.addEventListener('click', event => { if (event.target === introDialog) closeIntro(); });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !introDialog.hidden && !document.fullscreenElement) closeIntro();
+  introDialog.addEventListener('close', () => {
+    introVideo.pause();
+    introButton.focus({preventScroll:true});
   });
 
   document.querySelectorAll('[data-layer]').forEach(input => {
     input.addEventListener('change', () => {
       $(`#${input.dataset.layer}-layer`).classList.toggle('is-hidden', !input.checked);
+      if (input.dataset.layer === 'bus') $('#map-overlay').classList.toggle('map-bus-off', !input.checked);
       closePopup();
     });
   });
@@ -579,11 +593,14 @@
   viewport.addEventListener('wheel', event => {
     if (event.target.closest('.popup')) return;
     event.preventDefault();
-    zoomAt(event.deltaY < 0 ? 1.14 : .88, event.clientX, event.clientY);
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 300 : 1);
+    zoomAt(Math.exp(-Math.max(-180, Math.min(pixels, 180)) * .0016), event.clientX, event.clientY);
   }, {passive:false});
 
   viewport.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch' || event.target.closest('.interactive-marker') || event.target.closest('.popup')) return;
+    if (event.button !== 0 || event.pointerType === 'touch' ||
+        event.target.closest('.interactive-marker, .popup')) return;
+    dragPointer = event.pointerId;
     dragging = true;
     viewport.classList.add('is-dragging');
     viewport.setPointerCapture(event.pointerId);
@@ -591,14 +608,21 @@
     viewStart = {x:state.x, y:state.y};
   });
   viewport.addEventListener('pointermove', event => {
-    if (!dragging) return;
+    if (!dragging || event.pointerId !== dragPointer) return;
     state.x = viewStart.x + event.clientX - pointerStart.x;
     state.y = viewStart.y + event.clientY - pointerStart.y;
     applyTransform();
     closePopup();
   });
-  viewport.addEventListener('pointerup', () => { dragging = false; viewport.classList.remove('is-dragging'); });
-  viewport.addEventListener('pointercancel', () => { dragging = false; viewport.classList.remove('is-dragging'); });
+  function stopDrag(event) {
+    if (event.pointerId !== dragPointer) return;
+    dragging = false;
+    dragPointer = null;
+    viewport.classList.remove('is-dragging');
+  }
+  viewport.addEventListener('pointerup', stopDrag);
+  viewport.addEventListener('pointercancel', stopDrag);
+  viewport.addEventListener('lostpointercapture', stopDrag);
 
   // Le pincement transforme la carte autour du centre des deux doigts.
   let touchGesture = null;
@@ -634,7 +658,7 @@
     const centerY = (first.clientY + (second ? second.clientY : first.clientY))/2 - rect.top;
     const distance = second ? Math.hypot(second.clientX-first.clientX, second.clientY-first.clientY) : 0;
     const factor = second && touchGesture.distance ? distance/touchGesture.distance : 1;
-    const nextScale = Math.max(.36, Math.min(touchGesture.scale*factor, 3.4));
+    const nextScale = boundScale(touchGesture.scale * factor);
     const worldX = (touchGesture.centerX-touchGesture.x)/touchGesture.scale;
     const worldY = (touchGesture.centerY-touchGesture.y)/touchGesture.scale;
     if (Math.abs(centerX-touchGesture.centerX)>3 || Math.abs(centerY-touchGesture.centerY)>3 || Math.abs(factor-1)>.02) touchMoved = true;
@@ -672,26 +696,45 @@
   $('#zoom-in').addEventListener('click', () => zoomAt(1.18, viewport.getBoundingClientRect().left + viewport.clientWidth/2, viewport.getBoundingClientRect().top + viewport.clientHeight/2));
   $('#zoom-out').addEventListener('click', () => zoomAt(.84, viewport.getBoundingClientRect().left + viewport.clientWidth/2, viewport.getBoundingClientRect().top + viewport.clientHeight/2));
   $('#reset-view').addEventListener('click', fitView);
-  $('#popup-close').addEventListener('click', closePopup);
-  viewport.addEventListener('click', event => { if (!event.target.closest('.interactive-marker') && !event.target.closest('.popup')) closePopup(); });
+  popupClose.addEventListener('click', () => closePopup(true));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !introDialog.open && !popup.hidden) {
+      event.preventDefault();
+      closePopup(true);
+    }
+  });
+  viewport.addEventListener('click', event => {
+    if (!event.target.closest('.interactive-marker, .popup')) closePopup();
+  });
 
   panelToggle.addEventListener('click', () => {
     const open = panel.classList.toggle('is-open');
     panelToggle.setAttribute('aria-expanded', String(open));
-    setTimeout(fitView, 310);
   });
 
-  window.addEventListener('resize', fitView);
-  if (window.innerWidth <= 820) panel.classList.remove('is-open');
+  let viewportWidth = 0;
+  let viewportHeight = 0;
+  new ResizeObserver(() => {
+    const {clientWidth:width, clientHeight:height} = viewport;
+    if (width === viewportWidth && height === viewportHeight) return;
+    if (viewportWidth && viewportHeight) {
+      state.x += (width - viewportWidth) / 2;
+      state.y += (height - viewportHeight) / 2;
+      applyTransform();
+      requestAnimationFrame(positionPopup);
+    } else {
+      fitView();
+    }
+    viewportWidth = width;
+    viewportHeight = height;
+  }).observe(viewport);
+  initDemo({
+    viewport, scene, svg: document.querySelector('#map-overlay'), panelToggle, closePopup,
+    getView: () => ({...state}),
+    setView: next => { Object.assign(state, next); applyTransform(); }
+  });
   requestAnimationFrame(() => {
     fitView();
-    Promise.all([
-      document.fonts.ready,
-      fetch('./assets/pistes-cyclables.svg').then(r=>r.ok?r.text():'').catch(()=>'')
-    ]).then(([,markup]) => {
-      const dots=[...markup.matchAll(/M\s*([\d.]+),([\d.]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);
-      arrangeMapLabels(dots.concat(addedCycleDots));
-    });
+    requestAnimationFrame(() => arrangeMapLabels(cycleDots));
   });
 })();
-

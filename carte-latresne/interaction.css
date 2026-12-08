@@ -1,0 +1,57 @@
+/* Pointer-only treatment: leave the baseline fills, borders and motion intact. */
+@media (hover:hover) {
+  .map-region :is(.demo-start,.video-button,.map-controls button,.panel-toggle):hover {
+    border-color: transparent;
+  }
+  .map-region :is(.video-button,.map-controls button,.panel-toggle):hover {
+    background-color:#eef1e8;
+  }
+}
+.map-region :is(button,[role=button]):focus:not(:focus-visible) {
+  outline:none;
+}
+#map-overlay .interactive-marker:is(:hover,[aria-expanded=true]):not(:focus-visible) .focus-ring {
+  opacity:0;
+}
+#map-overlay .interactive-marker:focus-visible .focus-ring {
+  opacity:1;
+  stroke:#74309c;
+}
+#map-viewport svg, #map-viewport svg * {
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* The intentional demo cue keeps its original size and shadow, without the pale fringe. */
+.demo-launchers .video-button.demo-video-spotlight {
+  outline-color:#b33f1e;
+  box-shadow:0 6px 22px #1a2e2f6b;
+}
+.demo-road-emphasis .demo-track-halo {
+  stroke:#e5b35d;
+}
+
+/* Restore the original motion from the top-right button. Only the player moves. */
+#intro-video-dialog[open]:not(.demo-video-open) {
+  animation:none;
+  overflow:visible;
+}
+#intro-video-dialog[open]:not(.demo-video-open) .video-card {
+  transform-origin:top right;
+  animation:video-from-launcher 340ms cubic-bezier(.2,.8,.2,1) both;
+}
+#intro-video-dialog[open]:not(.demo-video-open)::backdrop {
+  animation:video-backdrop-in 300ms ease both;
+}
+@keyframes video-from-launcher {
+  from {opacity:0; transform:translate(35vw,-35vh) scale(.16)}
+  70% {opacity:1}
+  to {opacity:1; transform:none}
+}
+@keyframes video-backdrop-in {
+  from {opacity:0}
+  to {opacity:1}
+}
+@media (prefers-reduced-motion:reduce) {
+  #intro-video-dialog[open]:not(.demo-video-open) .video-card,
+  #intro-video-dialog[open]:not(.demo-video-open)::backdrop {animation:none}
+}
