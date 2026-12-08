@@ -24,15 +24,15 @@ export const sectorNotes = {
 const documents = {
   "aire": {
     "diagnostic": "https://docs.google.com/document/d/19BecpFYsCYi_CjSesUaM7pDBHv8j-1NTNW7cvcpOvjY/edit?tab=t.0",
-    "solution": "https://docs.google.com/document/d/19BecpFYsCYi_CjSesUaM7pDBHv8j-1NTNW7cvcpOvjY/edit?tab=t.13vj83ra5l4r"
+    "solution": "https://docs.google.com/document/d/1t1pL2t-FQG0m3zJpVriGhdVsr2HWYmhnUqTqJ3mEXFA/edit?tab=t.0"
   },
   "arcins": {
     "diagnostic": "https://docs.google.com/document/d/1pMxxStmprGrII7nXZrg3OlbFVszfO2uowgSofQ7OlW0/edit?tab=t.0",
-    "solution": "https://docs.google.com/document/d/1pMxxStmprGrII7nXZrg3OlbFVszfO2uowgSofQ7OlW0/edit?tab=t.aiz6latlgzoa"
+    "solution": "https://docs.google.com/document/d/1t1pL2t-FQG0m3zJpVriGhdVsr2HWYmhnUqTqJ3mEXFA/edit?tab=t.15aeipy943ph"
   },
   "seleyre": {
     "diagnostic": "https://docs.google.com/document/d/1xa2Ah-G-wJ3oPP5ucitjleQvH1kbT2BOUUTDJvFxHwM/edit?tab=t.0",
-    "solution": "https://docs.google.com/document/d/1xa2Ah-G-wJ3oPP5ucitjleQvH1kbT2BOUUTDJvFxHwM/edit?tab=t.fgip6iwtrsiy"
+    "solution": "https://docs.google.com/document/d/1t1pL2t-FQG0m3zJpVriGhdVsr2HWYmhnUqTqJ3mEXFA/edit?tab=t.15aeipy943ph"
   },
   "marie": {
     "diagnostic": "https://docs.google.com/document/d/11kn7Txm_QLULrNSgtQS1Gvg55OkFDmTBwob2mzPpUuM/edit?tab=t.0"
