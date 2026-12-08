@@ -41,24 +41,17 @@
 .seleyre-text h3 { margin: 9px 0 0; font-size: 13px; }
 .seleyre-text h3:first-child { margin-top: 0; }
 .seleyre-text .popup-actions { margin-top: 10px; }
-.seleyre-burst { position: fixed; z-index: 31; width: 0; height: 0; pointer-events: none; }
-.seleyre-burst span {
+.seleyre-flight {
   position: absolute;
+  inset: 0;
   display: block;
-  width: 16px;
-  height: 4px;
-  border-radius: 2px;
-  background: #fbb850;
-  opacity: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.seleyre-burst span:nth-child(3n) { background: #d34b35; }
-.seleyre-burst.is-active span { animation: seleyre-spark 475ms cubic-bezier(.12,.7,.25,1) both; }
-@keyframes seleyre-spark {
-  0% { opacity: 0; transform: rotate(var(--rot)) scale(.35); }
-  13% { opacity: 1; }
-  75% { opacity: .8; }
-  100% { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.12); }
-}
+.seleyre-flight[hidden] { display: none; }
+.seleyre-zoom[data-flight] { overflow: hidden; }
+.seleyre-zoom[data-flight] .seleyre-frame { visibility: hidden; }
 @media (max-width: 760px), (max-height: 560px) {
   .seleyre-zoom[open] { place-items: start center; }
   .seleyre-frame { width: min(100%, 760px); }
