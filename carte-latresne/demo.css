@@ -6,15 +6,15 @@
 .demo-start {
   min-height:42px; padding:0 16px;
   border:1px solid var(--map-ui-edge); border-radius:12px; color:#fff; background:#253b37;
-  font:750 13px Montserrat,system-ui,sans-serif; cursor:pointer; box-shadow:0 4px 14px #162c2b30;
+  font:750 13px Montserrat,system-ui,sans-serif; cursor:pointer;
 }
 .demo-start:hover {background:#162e2a}
-.demo-start:focus-visible, .demo-card button:focus-visible {outline:3px solid #bd582e; outline-offset:3px}
+.demo-card button:focus-visible {outline:3px solid #bd582e; outline-offset:3px}
 .demo-card {
-  position:absolute; z-index:40; right:20px; top:50%; transform:translateY(-50%);
+  position:absolute; z-index:40;
   width:min(340px, calc(100% - 32px)); max-height:calc(100% - 120px); overflow:auto;
-  padding:22px; background:#fcfbf6; color:#203632; border:1px solid #d5dad3;
-  border-radius:16px; box-shadow:0 12px 35px #142b2b45;
+  padding:22px; background:#fcfbf6; color:#203632; border:1px solid #aeb9af;
+  border-radius:16px;
   font:14px/1.53 system-ui,sans-serif; overscroll-behavior:contain;
 }
 .demo-card[hidden] {display:none}
@@ -36,7 +36,7 @@
   .demo-launchers {top:14px; right:14px}
 }
 @media(max-width: 730px), (max-height:500px){
-  .demo-card {inset:auto 12px 12px; transform:none; width:auto; padding:13px 15px; max-height:55%; font-size:13px}
+  .demo-card {width:auto; padding:13px 15px; max-height:55%; font-size:13px}
   .demo-card h2 {font-size:20px}
   .demo-card p {margin-bottom:5px}
   .demo-card progress {margin:8px 0 6px}
@@ -52,8 +52,8 @@
 .demo-chart .demo-chart-axis {margin-top:3px; color:#465e51; font-size:10px; line-height:1.15}
 .demo-chart-axis-labels {grid-column:2; display:flex; justify-content:space-between; gap:3px; white-space:nowrap}
 .demo-launchers .video-button.demo-video-spotlight {
-  outline:3px solid #b33f1e; outline-offset:3px;
-  box-shadow:0 6px 22px #1a2e2f6b;
+  border-color:#b33f1e;
+  box-shadow:inset 0 0 0 2px #b33f1e;
   background:#fff4ea;
 }
 #intro-video-dialog.demo-video-open {
@@ -78,10 +78,10 @@
   top:max(12px, env(safe-area-inset-top)); right:max(12px, env(safe-area-inset-right));
   width:42px; height:42px; color:#152922; background:#fff; z-index:4;
 }
+/* Move through layout rather than a GPU-transformed translucent/shadowed tile. */
 #demo-card {
-  inset:0 auto auto 0;
-  transform:translate3d(var(--demo-x, 20px),var(--demo-y, 72px),0);
-  transition:transform 420ms cubic-bezier(.27,.83,.33,1);
+  inset:var(--demo-y, 72px) auto auto var(--demo-x, 20px);
+  transition:top 420ms cubic-bezier(.27,.83,.33,1), left 420ms cubic-bezier(.27,.83,.33,1);
 }
 .demo-road-emphasis {pointer-events:none}
 .demo-traffic {

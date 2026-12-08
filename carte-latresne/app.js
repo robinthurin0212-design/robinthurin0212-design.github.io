@@ -1,5 +1,5 @@
 import { renderVerbatims } from './verbatims.js?v=1';
-import { initDemo } from './demo.js?v=7';
+import { initDemo } from './demo.js?v=8';
 import { roadCounts } from './comptages.js?v=20261207b';
 import { cyclePaths, isolatedCycleDots } from './pistes-cyclables.js?v=20261207d';
 import { sectorNotes } from './secteurs.js?v=20261207d';
@@ -237,9 +237,11 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
       t.textContent = item.text;
     });
 
+    // A separate top layer keeps the clickable i markers above both road strokes.
+    const infoLayer = $('#road-stats-layer');
     roadStatsPoints.forEach(item => {
       const {x,y} = item;
-      const g = markerGroup(layer, x, y, `Statistiques ${item.name}`, event => openPopup({
+      const g = markerGroup(infoLayer, x, y, `Statistiques ${item.name}`, event => openPopup({
         kicker:'Comptages routiers',
         title:item.name,
         body:roadCounts[item.key]
@@ -590,6 +592,7 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
   document.querySelectorAll('[data-layer]').forEach(input => {
     input.addEventListener('change', () => {
       $(`#${input.dataset.layer}-layer`).classList.toggle('is-hidden', !input.checked);
+      if (input.dataset.layer === 'roads') $('#road-stats-layer').classList.toggle('is-hidden', !input.checked);
       if (input.dataset.layer === 'bus') {
         $('#bus-dots-layer').classList.toggle('is-hidden', !input.checked);
         $('#map-overlay').classList.toggle('map-bus-off', !input.checked);

@@ -82,7 +82,13 @@ export function initDemo({viewport, scene, svg, getView, setView, closePopup, pa
     const bottom = Math.max(top,h-bh-edge);
     const middle = Math.max(top,Math.min(bottom,(h-bh)/2));
     const right = Math.max(edge,w-bw-edge), left = edge;
-    const dots = protectedMarkers.map(([x,y])=>[x*view.scale+view.x,y*view.scale+view.y,35]);
+    const positions = [...protectedMarkers];
+    const infoLayer = svg.querySelector('#road-stats-layer:not(.is-hidden)');
+    for (const marker of infoLayer?.children || []) {
+      const pos = marker.transform.baseVal.consolidate()?.matrix;
+      if (pos && !positions.some(([x,y])=>x===pos.e && y===pos.f)) positions.push([pos.e,pos.f]);
+    }
+    const dots = positions.map(([x,y])=>[x*view.scale+view.x,y*view.scale+view.y,35]);
     const axes = [...new Set([...(stop.roads||[]), ...(stop.cars||[])])];
     for (const key of axes) {
       const path=motion.road(key), length=path?.getTotalLength();

@@ -2,16 +2,15 @@
  * Carte SVG : styles.css (stroke/fill des road-case, special-core, road-stat-*).
  * Démo : demo.css (traits des axes) ; demo-motion.js (dessin des voitures
  * sur un canvas transparent effacé à chaque image, sans filtre SVG).
- * Si c'est un rectangle au survol, vérifier
- * border/outline/box-shadow puis :focus-visible, pas l'animation.
+ * Bulle et commandes : fonds opaques, ni flou ni ombre débordante ;
+ * au survol, seule la couleur change. Le repère clavier reste intérieur.
  */
-@media (hover:hover) {
-  .map-region :is(.demo-start,.video-button,.map-controls button,.panel-toggle):hover {
-    border-color: transparent;
-  }
-  .map-region :is(.video-button,.map-controls button,.panel-toggle):hover {
-    background-color:#eef1e8;
-  }
+.map-region :is(.demo-start,.video-button,.map-controls button,.panel-toggle) {
+  appearance:none;
+}
+.map-region :is(.demo-start,.video-button,.map-controls button,.panel-toggle):focus-visible {
+  outline:2px solid #9a431f;
+  outline-offset:-4px;
 }
 .map-region :is(button,[role=button]):focus:not(:focus-visible) {
   outline:none;
