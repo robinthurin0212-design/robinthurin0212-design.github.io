@@ -47,7 +47,8 @@ export function createDemoMotion(svg, ease) {
         const node = make('g',{class:'demo-car demo-car-'+key},traffic);
         make('path',{d:'M -16 -7 h 31 l 3 3 v 8 l -3 3 h -31 l -3 -3 v -8 z',class:'demo-car-body'},node);
         make('path',{d:'M 4 -5 h 6 l 2 3 v 4 l -2 3 H 4 z M -11 -5 h 4 v 10 h -4 z',class:'demo-car-glass'},node);
-        make('path',{d:'M 15 -4 h 3 m -3 8 h 3',class:'demo-car-light'},node);
+        // The nose ends at x=18; the rounded 1.5px lights stay inside its dark edge.
+        make('path',{d:'M 13 -4 h 3 m -3 8 h 3',class:'demo-car-light'},node);
         cars.push({node,path,length,offset:(.22+j*.29+i*.11)%1,reverse:j===1,speed:83+j*9});
       }
     }

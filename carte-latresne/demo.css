@@ -5,7 +5,7 @@
 .demo-launchers .demo-start {white-space:nowrap}
 .demo-start {
   min-height:42px; padding:0 16px;
-  border:1px solid #fff9; border-radius:12px; color:#fff; background:#253b37;
+  border:1px solid var(--map-ui-edge); border-radius:12px; color:#fff; background:#253b37;
   font:750 13px Montserrat,system-ui,sans-serif; cursor:pointer; box-shadow:0 4px 14px #162c2b30;
 }
 .demo-start:hover {background:#162e2a}
@@ -52,8 +52,8 @@
 .demo-chart .demo-chart-axis {margin-top:3px; color:#465e51; font-size:10px; line-height:1.15}
 .demo-chart-axis-labels {grid-column:2; display:flex; justify-content:space-between; gap:3px; white-space:nowrap}
 .demo-launchers .video-button.demo-video-spotlight {
-  outline:3px solid #fff; outline-offset:3px;
-  box-shadow:0 0 0 6px #b33f1e, 0 6px 22px #1a2e2f6b;
+  outline:3px solid #b33f1e; outline-offset:3px;
+  box-shadow:0 6px 22px #1a2e2f6b;
   background:#fff4ea;
 }
 #intro-video-dialog.demo-video-open {
@@ -85,7 +85,7 @@
 }
 .demo-road-emphasis, .demo-traffic {pointer-events:none}
 .demo-road-emphasis path {fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.demo-track-halo {stroke:#fff4d4;stroke-width:11;opacity:.96;filter:drop-shadow(0 1px 2px #172a26)}
+.demo-track-halo {stroke:#e5b35d;stroke-width:11;opacity:.96;filter:drop-shadow(0 1px 2px #172a26)}
 .demo-track-line {stroke-width:5.5}
 .demo-track-d113 {stroke:var(--d113)}
 .demo-track-d10 {stroke:var(--d10)}
@@ -94,7 +94,7 @@
 .demo-car-d10 .demo-car-body {fill:#ffe4a3}
 .demo-car-d240 .demo-car-body {fill:#f5a589}
 .demo-car-glass {fill:#263c49}
-.demo-car-light {fill:none;stroke:#fffce6;stroke-width:1.5;stroke-linecap:round}
+.demo-car-light {fill:none;stroke:#785020;stroke-width:1.5;stroke-linecap:round}
 @media(max-width:730px),(max-height:500px){
   #demo-card {width:min(310px,calc(100% - 24px));max-height:48%;overscroll-behavior:contain}
 }
