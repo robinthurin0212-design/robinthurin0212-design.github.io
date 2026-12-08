@@ -302,3 +302,9 @@ h1 span { color: #327061; font-weight: 400; }
 .stop-quote .stop-core {fill:#f4e9fb;stroke-width:2.6}
 .map-bus-off .stop-quote .stop-lines-label, .map-bus-off .stop-quote .hybrid-quote-ring {display:none}
 .map-bus-off .stop-quote .stop-core {fill:var(--quote);stroke:#34443e;stroke-width:1.65}
+
+/* Each count chart keeps a common baseline and prints the raw count beside the share. */
+.count-bars {display:grid;gap:8px;margin-top:8px}
+.count-bar-row > div:first-child {display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;margin-bottom:3px}
+.count-bar-row strong {text-align:right;white-space:nowrap}
+.count-axis {display:flex;justify-content:space-between;font-size:11px;color:#52605d}

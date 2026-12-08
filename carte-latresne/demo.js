@@ -1,4 +1,9 @@
 import { createDemoMotion } from './demo-motion.js?v=3';
+import { counts, commuteModes, format, share } from './comptages.js?v=20261208-audit';
+
+const [carMode, latresneCar, girondeCar] = commuteModes[0];
+const evening = counts.marieSoir;
+const [toHub, toMarie] = evening.flows.map(([,n])=>n);
 
 const stops = [
   { title: 'La vidéo de présentation', duration: 12, video: true,
@@ -8,13 +13,13 @@ const stops = [
     lead: 'Comment entre-t-on dans la commune, et comment en sort-on ?',
     text: 'Repérez la D113 en bleu, la D10 en vert, la D240 en mauve et la piste cyclable en pointillés. Les couleurs distinguent les axes : elles ne représentent pas leur trafic.' },
   { title: 'Pourquoi regarder la voiture ?', duration: 14, cars: ['d113','d10','d240'],
-    lead: '83 % à Latresne, contre 70,2 % en Gironde',
-    text: 'C’est la part de la voiture pour aller travailler en 2023. Les comptages qui suivent mesurent autre chose : les passages sur un axe à une heure donnée.',
-    chart: {title:'Voiture pour aller travailler · 2023', rows:[['Latresne',83],['Gironde',70.2]]} },
+    lead: `${format(latresneCar)} % à Latresne, contre ${format(girondeCar)} % en Gironde`,
+    text: 'Selon l’Insee, c’est la part des actifs en emploi qui se rendent au travail en voiture, camion ou fourgonnette en 2023. Les comptages qui suivent mesurent des passages sur un axe.',
+    chart: {title:`${carMode} · Insee 2023`, rows:[['Latresne',latresneCar],['Gironde',girondeCar]]} },
   { title: 'D113 : deux créneaux, deux observations', duration: 22,
-    lead: 'Le matin, vers Bordeaux. Le soir, un flux plus marqué vers le sud sur le tronçon observé.',
-    text: 'À Marie Blachère, entre 8 h 15 et 8 h 45, le mouvement vers Bordeaux est le plus important des trois relevés. Le soir, près de 62 % des passages observés entre Marie Blachère et l’aire de covoiturage vont vers cette aire. Ce sont deux relevés ponctuels, pas un suivi des mêmes voitures.',
-    chart: {title:'Répartition des passages · relevé du soir', rows:[['Vers l’aire',62],['Vers Marie Blachère',38]]},
+    lead: 'À Marie Blachère : deux observations ponctuelles.',
+    text: `Le matin (${counts.marieMatin.period}) : ${counts.marieMatin.flows[1][1]} passages vers Bordeaux : le plus fréquent des trois mouvements observés. Le soir : ${evening.period}. On ne suit pas les mêmes véhicules.`,
+    chart: {title:'Parts des passages · Marie Blachère ↔ aire de covoiturage', rows:[[`Vers l’aire (${toHub})`,share(evening,toHub)],[`Vers Marie Blachère (${toMarie})`,share(evening,toMarie)]]},
     targets: ['Statistiques D113'], roads: ['d113'], focus: [796, 725] },
   { title: 'Au sud, améliorer l’existant', duration: 16,
     lead: 'L’aire de covoiturage existe déjà.',
@@ -178,7 +183,7 @@ export function initDemo({viewport, scene, svg, getView, setView, closePopup, pa
         fill.style.width = percent + '%';
         bar.append(fill);
         const value = document.createElement('strong');
-        value.textContent = percent.toLocaleString('fr-FR') + ' %';
+        value.textContent = format(percent) + ' %';
         row.append(label, bar, value);
         chart.append(row);
       }

@@ -1,3 +1,5 @@
+import { counts } from './comptages.js?v=20261208-audit';
+
 export const sectorNotes = {
   "aire": {
     "observation": "Au sud de Latresne, le parking se trouve au carrefour de la D113 et de la D10, près d’un arrêt de car. La piste cyclable passe plus au nord.",
@@ -8,7 +10,7 @@ export const sectorNotes = {
     "solutionAnchor": "#heading=h.qi25u3q4mm0x"
   },
   "arcins": {
-    "observation": "La D113 dessert le secteur des Augustins. Au rond-point, 647 véhicules ont été relevés vers Latresne et 457 vers Bordeaux en 30 minutes. L’horaire du comptage n’a pas été renseigné.",
+    "observation": `La D113 dessert le secteur des Augustins. Au rond-point, ${counts.arcins.flows[0][1]} passages de Bordeaux vers Latresne et ${counts.arcins.flows[1][1]} en sens inverse, sur 30 minutes par sens. L’horaire n’est pas renseigné.`,
     "diagnostic": "Le secteur est bien placé pour capter des trajets venant du nord. Le terrain envisagé est privé et non aménagé. Il reste à vérifier les accès au site, le raccordement vélo, la desserte en car et les contraintes de la parcelle.",
     "solution": "Vérifier avec le propriétaire et le gestionnaire de la D113 si une petite emprise peut accueillir du covoiturage et des vélos avec des accès sûrs. Comparer cette option au partage du parking de La Seleyre.",
     "document": "https://docs.google.com/document/d/1pMxxStmprGrII7nXZrg3OlbFVszfO2uowgSofQ7OlW0/view",
@@ -24,7 +26,7 @@ export const sectorNotes = {
     "solutionAnchor": "#heading=h.omakxicqicft"
   },
   "marie": {
-    "observation": "Sur la D113, le relevé du matin compte 132 passages de Latresne vers Bordeaux entre 8 h 15 et 8 h 45. Le soir, 625 véhicules vont de Marie Blachère vers l’aire de covoiturage en 30 minutes comptées.",
+    "observation": `Sur la D113, le matin (${counts.marieMatin.period}) : ${counts.marieMatin.flows[1][1]} passages de Latresne vers Bordeaux. Le soir, ${counts.marieSoir.flows[0][1]} vers l’aire et ${counts.marieSoir.flows[1][1]} dans l’autre sens (${counts.marieSoir.period}).`,
     "diagnostic": "Les comptages ponctuels donnent le sens des flux aux heures observées. Il manque des relevés des files d’attente, des traversées et des trajets qui traversent Latresne sans s’y arrêter.",
     "solution": "Répéter les comptages aux mêmes heures sur plusieurs jours et observer les traversées à pied et à vélo. Les résultats permettront de cibler les aménagements du rond-point et de la liaison vers le pôle sud.",
     "document": "https://docs.google.com/document/d/11kn7Txm_QLULrNSgtQS1Gvg55OkFDmTBwob2mzPpUuM/view",
