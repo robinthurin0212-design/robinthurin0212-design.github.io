@@ -1,24 +1,24 @@
-import { counts } from './comptages.js?v=20261208-poles';
+import { counts, sum } from './comptages.js?v=20261208-poles';
 
 export const sectorNotes = {
   aire: {
-    observation: 'Au sud, près du carrefour D113–D10, le parking, l’arrêt de car et les arceaux donnent déjà une base pour changer de mode.',
+    observation: `À l’entrée sud, le parking, le car et les arceaux sont déjà présents. Au niveau du rond-point, côté Camblanes sur la D10 : ${sum(counts.camblanes)} passages en une heure.`,
     diagnostic: 'L’aire dessert l’entrée sud, mais ne couvre pas les arrivées du nord. L’accès à l’arrêt et la continuité avec la piste cyclable restent à améliorer.',
     solution: 'Conserver le parking et son accès, rendre le pôle visible par une arche et une signalétique, améliorer le stationnement vélo et étudier une liaison séparée vers la piste. La stratégie repose sur un pôle sud et un seul pôle nord : La Seleyre ou Arcins.'
   },
   arcins: {
-    observation: `Au rond-point des Augustins, le relevé indique ${counts.arcins.flows[0][1]} passages de Bordeaux vers Latresne et ${counts.arcins.flows[1][1]} en sens inverse, sur 30 minutes par sens. L’horaire est inconnu.`,
-    diagnostic: 'Le terrain non artificialisé est proche de la D113. Le foncier, l’inondabilité et les accès à la piste et au car doivent être vérifiés ; les comptages ne mesurent pas la demande de covoiturage.',
+    observation: `À l’entrée nord sur la D113, ${counts.arcins.flows[0][1]} passages de Bordeaux vers Latresne en 30 minutes au rond-point des Augustins.`,
+    diagnostic: 'Le terrain repéré près du rond-point est privé et non artificialisé. La piste longe la Garonne, mais la proximité des axes ne suffit pas à garantir une correspondance facile.',
     solution: 'Étudier un pôle compact sur la D113, avec quelques places, des arceaux et un raccordement sûr à la piste et au car. C’est l’alternative à La Seleyre pour compléter le pôle sud, pas un deuxième pôle au nord.'
   },
   seleyre: {
     observation: 'Près du rond-point de la D10, le parking des commerces (secteur de Stop Fruit 33) est déjà aménagé. L’arrêt La Seleyre est desservi par la ligne 481.',
-    diagnostic: 'Le site permettrait de réutiliser un parking, mais sa capacité libre et le cheminement jusqu’à l’arrêt restent à vérifier. Il n’y a pas de comptage routier documenté à La Seleyre.',
+    diagnostic: 'Le parking dessert déjà les commerces. La disponibilité des places et la facilité du trajet jusqu’à l’arrêt ne sont pas établies.',
     solution: 'Tester en priorité quelques places partagées si les commerces et le propriétaire sont d’accord et si l’accès à l’arrêt est sûr. Sinon, étudier Arcins. Les deux options répondent au même besoin : compléter le pôle sud par un seul pôle nord.'
   },
   marie: {
-    observation: `Le matin (${counts.marieMatin.period}), ${counts.marieMatin.flows[1][1]} passages sont relevés de Latresne vers Bordeaux. Le soir (${counts.marieSoir.period}), ${counts.marieSoir.flows[0][1]} passages vont vers l’aire et ${counts.marieSoir.flows[1][1]} dans l’autre sens.`,
-    diagnostic: 'Ces comptages ponctuels ne mesurent ni les files ni la part du transit, et un passage vers l’aire n’est pas une entrée au parking. Ce rond-point est présenté en diagnostic seul.'
+    observation: 'Sur la D113, le rond-point relie le trajet vers l’aire de covoiturage et la liaison locale avec le 5 Décembre.',
+    diagnostic: 'Sur le terrain, les bouchons et la circulation rapide vers le sud compliquent le passage des cyclistes.'
   }
 };
 const documents = {
