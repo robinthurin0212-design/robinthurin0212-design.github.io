@@ -94,9 +94,5 @@ export const roadCounts = {
     <p class="count-method">Les créneaux à l’aire se chevauchent de 18 h à 18 h 30. Ne pas additionner ces relevés : un même véhicule a pu être compté à plusieurs endroits. Aucun relevé à La Seleyre n’est documenté dans l’onglet Comptage.</p>
     <h3>Relevé distinct entre deux ronds-points</h3>${directionChart(liaison)}</section>${link}`,
   d240: `<section class="road-chart"><h3>${cenac.site}</h3>
-    <p><strong>${cenac.total.count} voitures</strong> dans les deux sens de ${cenac.total.period} (${cenac.total.minutes} min), soit en moyenne ${format(cenac.total.count/cenac.total.minutes)} voitures/min.</p>
-    <h3>Deux observations de cinq minutes</h3>${bars(cenac.samples.map(({label,period,count})=>({
-      label:`${label} · ${period}`,value:count,text:`${count} voitures`
-    })),60,'60 voitures')}
-    <p class="count-method">Les sens sont observés sur deux créneaux différents. Ces résultats ne donnent pas la répartition des deux sens au même moment. Ces deux plages sont comprises dans celle du relevé de 30 minutes : ne pas ajouter leurs résultats aux 326 voitures.</p></section>${link}`
+    <p><strong>${cenac.total.count} voitures</strong> comptées dans les deux sens (${cenac.total.period}).</p></section>${link}`
 };

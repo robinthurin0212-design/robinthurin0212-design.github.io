@@ -1,8 +1,8 @@
 import { renderVerbatims } from './verbatims.js?v=1';
-import { initDemo } from './demo.js?v=9';
-import { roadCounts } from './comptages.js?v=20261208-audit';
+import { initDemo } from './demo.js?v=10';
+import { roadCounts } from './comptages.js?v=20261208-poles';
 import { cyclePaths, isolatedCycleDots } from './pistes-cyclables.js?v=20261207d';
-import { sectorNotes } from './secteurs.js?v=20261208-audit';
+import { sectorNotes } from './secteurs.js?v=20261208-poles';
 
 (() => {
   'use strict';
@@ -316,7 +316,7 @@ import { sectorNotes } from './secteurs.js?v=20261208-audit';
     const diagnostic = type === 'diagnostic';
     const label = diagnostic ? 'Diagnostic' : 'Solution';
     const section = diagnostic ? 'diagnostic' : 'solution';
-    const href = note.document + (note[section + 'Anchor'] || '');
+    const href = note.documents[section];
     const photos = sectorPhotos[location.key]?.[type] ?? [];
     const images = photos.map(([file, width, height, caption]) =>
       `<figure class="popup-photo">
