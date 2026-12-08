@@ -1,0 +1,72 @@
+.seleyre-zoom {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  background: #192826;
+  color: #23322d;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.seleyre-zoom[open] { display: grid; place-items: center; }
+.seleyre-zoom::backdrop { background: transparent; }
+.seleyre-frame {
+  position: relative;
+  width: min(100%, calc((100dvh - 28px) * 1291 / 939), 1291px);
+}
+.seleyre-art { display: block; width: 100%; height: auto; }
+.seleyre-zoom .seleyre-card {
+  position: absolute;
+  right: 1.6%;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  width: min(31.5%, 355px);
+  max-height: 48%;
+  padding: 12px 14px;
+  box-shadow: none;
+  border-color: #cbd6cc;
+  background: #fafdf8;
+}
+.seleyre-zoom #seleyre-title { padding-right: 22px; font-size: clamp(17px, 2vw, 23px); }
+.seleyre-zoom .popup-close { background: transparent; color: #253b37; box-shadow: none; }
+.seleyre-zoom .popup-close:hover { background: #e7eee6; }
+.seleyre-zoom .popup-close:focus-visible { outline: 2px solid #295747; outline-offset: -2px; }
+.seleyre-text { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.seleyre-text h3 { margin: 9px 0 0; font-size: 13px; }
+.seleyre-text h3:first-child { margin-top: 0; }
+.seleyre-text .popup-actions { margin-top: 10px; }
+.seleyre-burst { position: fixed; z-index: 31; width: 0; height: 0; pointer-events: none; }
+.seleyre-burst span {
+  position: absolute;
+  display: block;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: #fbb850;
+  opacity: 0;
+}
+.seleyre-burst span:nth-child(3n) { background: #d34b35; }
+.seleyre-burst.is-active span { animation: seleyre-spark 475ms cubic-bezier(.12,.7,.25,1) both; }
+@keyframes seleyre-spark {
+  0% { opacity: 0; transform: rotate(var(--rot)) scale(.35); }
+  13% { opacity: 1; }
+  75% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.12); }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  .seleyre-zoom[open] { place-items: start center; }
+  .seleyre-frame { width: min(100%, 760px); }
+  .seleyre-zoom .seleyre-card {
+    position: relative;
+    inset: auto;
+    margin: 10px 0 0 auto;
+    width: min(100%, 355px);
+    max-height: none;
+  }
+}

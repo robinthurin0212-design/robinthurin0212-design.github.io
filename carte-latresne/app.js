@@ -1,3 +1,4 @@
+import { makeSeleyreView } from './seleyre-zoom.js?v=1';
 import { renderVerbatims } from './verbatims.js?v=1';
 import { initDemo } from './demo.js?v=10';
 import { roadCounts } from './comptages.js?v=20261208-seleyre';
@@ -333,6 +334,8 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre';
     return {kicker:label, title:location.name, body, type, counterpart};
   }
 
+  const openSeleyre = makeSeleyreView(scene);
+
   function renderSpecialPoints() {
     const layer = $('#points-layer');
     specialLocations.forEach(location => {
@@ -343,7 +346,13 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre';
           if (location.diagnosticOnly && type === 'solution') return;
           const g = markerGroup(layer, x + offset, y, `${label} · ${location.name}`, event => {
             const other = pair[type === 'diagnostic' ? 'solution' : 'diagnostic'];
-            openPopup(renderSectorNote(location, type, other), g, event);
+            const content = renderSectorNote(location, type, other);
+            if (location.key === 'seleyre' && type === 'diagnostic') {
+              closePopup();
+              openSeleyre(content, g, other);
+              return;
+            }
+            openPopup(content, g, event);
           });
           pair[type] = g;
           el('circle', {cx:0, cy:0, r:12.5, class:'hit'}, g);
