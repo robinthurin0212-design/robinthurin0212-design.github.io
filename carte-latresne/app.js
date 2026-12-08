@@ -256,6 +256,7 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
 
   function renderBus() {
     const layer = $('#bus-layer');
+    const dots = $('#bus-dots-layer');
     busStops.forEach(stop => {
       const [x,y] = Number.isFinite(stop.x) ? [stop.x, stop.y] : project(stop.lat, stop.lon);
       const lines = stop.lines.join(' · ');
@@ -277,7 +278,10 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
         el('circle', {cx:0, cy:0, r:15, class:'focus-ring'}, g);
         el('circle', {cx:0, cy:0, r:11, class:'hybrid-quote-ring'}, g);
       }
-      el('circle', {cx:0, cy:0, r:7.5, class:'stop-core'}, g);
+      // Only the regular bus dots go over the cycle route. Keep the labels
+      // in their original layer and the interactive bus/quote marker intact.
+      if (stop.verbatim) el('circle', {cx:0, cy:0, r:7.5, class:'stop-core'}, g);
+      else el('circle', {cx:x, cy:y, r:7.5, class:'stop-core'}, dots);
       const labelX = stop.labelDx ?? 13;
       const labelY = stop.labelY ?? -9;
       const labelAnchor = stop.labelAnchor || 'start';
@@ -585,7 +589,10 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
   document.querySelectorAll('[data-layer]').forEach(input => {
     input.addEventListener('change', () => {
       $(`#${input.dataset.layer}-layer`).classList.toggle('is-hidden', !input.checked);
-      if (input.dataset.layer === 'bus') $('#map-overlay').classList.toggle('map-bus-off', !input.checked);
+      if (input.dataset.layer === 'bus') {
+        $('#bus-dots-layer').classList.toggle('is-hidden', !input.checked);
+        $('#map-overlay').classList.toggle('map-bus-off', !input.checked);
+      }
       closePopup();
     });
   });
