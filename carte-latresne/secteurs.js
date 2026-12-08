@@ -1,4 +1,4 @@
-import { counts, sum } from './comptages.js?v=20261208-seleyre';
+import { counts, sum } from './comptages.js?v=20261208-seleyre-acces';
 
 export const sectorNotes = {
   aire: {
@@ -12,8 +12,8 @@ export const sectorNotes = {
     solution: 'Étudier un pôle compact sur la D113, avec quelques places, des arceaux et un raccordement sûr à la piste et au car. C’est l’alternative à La Seleyre pour compléter le pôle sud, pas un deuxième pôle au nord.'
   },
   seleyre: {
-    observation: `Au rond-point de La Seleyre sur la D10, ${sum(counts.seleyre)} passages ont été relevés en 30 minutes. À proximité, le parking des commerces (secteur de Stop Fruit 33) est déjà aménagé et l’arrêt La Seleyre est desservi par la ligne 481.`,
-    diagnostic: 'Le parking dessert déjà les commerces. La disponibilité des places et la facilité du trajet jusqu’à l’arrêt ne sont pas établies.',
+    observation: `Au rond-point de La Seleyre sur la D10, ${sum(counts.seleyre)} passages en entrée et en sortie de Latresne ont été relevés en 30 minutes. À proximité, le parking des commerces (secteur de Stop Fruit 33) est déjà aménagé et l’arrêt La Seleyre est desservi par la ligne 481.`,
+    diagnostic: 'Le parking dessert déjà les commerces. Une ligne de désir, tracée par les passages à pied, relie le rond-point à l’arrêt de car situé au sud. La disponibilité des places du parking n’est pas établie.',
     solution: 'Tester en priorité quelques places partagées si les commerces et le propriétaire sont d’accord et si l’accès à l’arrêt est sûr. Sinon, étudier Arcins. Les deux options répondent au même besoin : compléter le pôle sud par un seul pôle nord.'
   },
   marie: {

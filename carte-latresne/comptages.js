@@ -35,6 +35,7 @@ export const counts = {
   },
   seleyre: {
     site:'D10 · rond-point de La Seleyre', period:'17 h 30–18 h',
+    totalLabel:'en entrée et en sortie de Latresne',
     flows:[['Vers Latresne',158],['En sortie de Latresne',48]]
   },
   liaison: {
@@ -80,7 +81,7 @@ function directionChart(group, {rawOnly=false}={}) {
     return {label,value,text:rawOnly ? `${format(n)} passages` : `${format(n)} ${group.unit || 'passages'} · ${format(value)} %`};
   });
   return `<div class="count-group"><h4>${group.site}</h4>
-    <p class="count-meta">${group.period}${rawOnly?'':` · ${format(sum(group))} ${group.unit || 'passages'} pour les mouvements relevés`}</p>
+    <p class="count-meta">${group.period}${rawOnly?'':` · ${format(sum(group))} ${group.unit || 'passages'} ${group.totalLabel || 'pour les mouvements relevés'}`}</p>
     ${bars(rows,max,rawOnly?`${format(max)} passages`:'100 %')}</div>`;
 }
 

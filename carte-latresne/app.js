@@ -1,9 +1,9 @@
 import { makeSeleyreView } from './seleyre-zoom.js?v=2';
 import { renderVerbatims } from './verbatims.js?v=1';
 import { initDemo } from './demo.js?v=10';
-import { roadCounts } from './comptages.js?v=20261208-seleyre';
+import { roadCounts } from './comptages.js?v=20261208-seleyre-acces';
 import { cyclePaths, isolatedCycleDots } from './pistes-cyclables.js?v=20261207d';
-import { sectorNotes } from './secteurs.js?v=20261208-seleyre';
+import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
 
 (() => {
   'use strict';
