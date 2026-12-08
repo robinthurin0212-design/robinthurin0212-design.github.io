@@ -30,7 +30,7 @@
 .demo-card #demo-pause {background:#253b37; border-color:#253b37; color:#fff}
 .demo-card .demo-quit {min-width:36px; font-size:19px; line-height:1; padding:0}
 .demo-highlights {pointer-events:none}
-.demo-highlights circle {fill:none; stroke:#e2793a; stroke-width:4; vector-effect:non-scaling-stroke; paint-order:stroke; filter:drop-shadow(0 1px 2px #162d2c80)}
+.demo-highlights circle {fill:none; stroke:#e2793a; stroke-width:4; vector-effect:non-scaling-stroke; paint-order:stroke;}
 .map-scene.demo-glide {transition:transform 670ms cubic-bezier(.27,.83,.33,1)}
 @media(max-width: 1040px){
   .demo-launchers {top:14px; right:14px}
@@ -83,18 +83,18 @@
   transform:translate3d(var(--demo-x, 20px),var(--demo-y, 72px),0);
   transition:transform 420ms cubic-bezier(.27,.83,.33,1);
 }
-.demo-road-emphasis, .demo-traffic {pointer-events:none}
+.demo-road-emphasis {pointer-events:none}
+.demo-traffic {
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; background:transparent;
+}
+.demo-traffic[hidden] {display:none}
 .demo-road-emphasis path {fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.demo-track-halo {stroke:#e5b35d;stroke-width:11;opacity:.96;filter:drop-shadow(0 1px 2px #172a26)}
+.demo-track-halo {stroke:#e5b35d;stroke-width:11;opacity:.96}
 .demo-track-line {stroke-width:5.5}
 .demo-track-d113 {stroke:var(--d113)}
 .demo-track-d10 {stroke:var(--d10)}
 .demo-track-d240 {stroke:var(--d240)}
-.demo-car-body {fill:#f4ae59;stroke:#342921;stroke-width:1.8}
-.demo-car-d10 .demo-car-body {fill:#ffe4a3}
-.demo-car-d240 .demo-car-body {fill:#f5a589}
-.demo-car-glass {fill:#263c49}
-.demo-car-light {fill:none;stroke:#785020;stroke-width:1.5;stroke-linecap:round}
 @media(max-width:730px),(max-height:500px){
   #demo-card {width:min(310px,calc(100% - 24px));max-height:48%;overscroll-behavior:contain}
 }

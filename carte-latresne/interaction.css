@@ -1,8 +1,8 @@
 /* Diagnostic liserés : contrôler au repos, survol, clic et clavier.
  * Carte SVG : styles.css (stroke/fill des road-case, special-core, road-stat-*).
- * Démo : demo.css (trait/ombre des axes et phares) ; demo-motion.js (phares à
- * l'intérieur de la carrosserie). Si un bord change en mouvement, contrôler
- * le stroke ET la forme SVG. Si c'est un rectangle au survol, vérifier
+ * Démo : demo.css (traits des axes) ; demo-motion.js (dessin des voitures
+ * sur un canvas transparent effacé à chaque image, sans filtre SVG).
+ * Si c'est un rectangle au survol, vérifier
  * border/outline/box-shadow puis :focus-visible, pas l'animation.
  */
 @media (hover:hover) {

@@ -1,5 +1,5 @@
 import { renderVerbatims } from './verbatims.js?v=1';
-import { initDemo } from './demo.js?v=6';
+import { initDemo } from './demo.js?v=7';
 import { roadCounts } from './comptages.js?v=20261207b';
 import { cyclePaths, isolatedCycleDots } from './pistes-cyclables.js?v=20261207d';
 import { sectorNotes } from './secteurs.js?v=20261207d';
@@ -56,7 +56,7 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
     {key:'aire', name:'Aire de covoiturage', x:1007, y:983},
     {key:'arcins', name:'Rond-point du chemin d’Arcins', x:653, y:405},
     {key:'seleyre', name:'Rond-point de la Seleyre', x:852, y:224},
-    {key:'marie', name:'Rond-point Marie Blachère', x:806, y:806}
+    {key:'marie', name:'Rond-point Marie Blachère', x:806, y:806, diagnosticOnly:true}
   ];
 
   const sectorPhotos = {
@@ -325,7 +325,7 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
       <p>${note[type]}</p>
       <div class="popup-actions">
         <a href="${href}" target="_blank" rel="noopener noreferrer">Lire la fiche sur Google Docs</a>
-        <button class="related-note" type="button">${diagnostic ? 'Voir la solution' : 'Revoir le diagnostic'}</button>
+        ${counterpart ? `<button class="related-note" type="button">${diagnostic ? 'Voir la solution' : 'Revoir le diagnostic'}</button>` : ''}
       </div>
       ${images}`;
     return {kicker:label, title:location.name, body, type, counterpart};
@@ -338,6 +338,7 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
       const pair = {};
       [['diagnostic', 'Diagnostic', 'issue-core', 13], ['solution', 'Solution', 'solution-core', -13]].forEach(
         ([type, label, core, offset]) => {
+          if (location.diagnosticOnly && type === 'solution') return;
           const g = markerGroup(layer, x + offset, y, `${label} · ${location.name}`, event => {
             const other = pair[type === 'diagnostic' ? 'solution' : 'diagnostic'];
             openPopup(renderSectorNote(location, type, other), g, event);
@@ -466,7 +467,7 @@ import { sectorNotes } from './secteurs.js?v=20261207d';
   function applyTransform() {
     if (transformFrame) return;
     transformFrame = requestAnimationFrame(() => {
-      scene.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`;
+      scene.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
       transformFrame = 0;
     });
   }

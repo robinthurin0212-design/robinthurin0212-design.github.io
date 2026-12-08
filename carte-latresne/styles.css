@@ -80,7 +80,7 @@ h1 span { color: #327061; font-weight: 400; }
 .map-viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; outline: none; }
 .map-viewport.is-dragging { cursor: grabbing; }
 .map-viewport:focus-visible::after { content: ""; position: absolute; bottom: 10px; left: 50%; width: 42px; height: 3px; border-radius: 4px; background: #96e5bf; pointer-events: none; }
-.map-scene { position: absolute; left: 0; top: 0; width: 2048px; height: 1160px; overflow: hidden; transform-origin: 0 0; user-select: none; will-change: transform; }
+.map-scene { position: absolute; left: 0; top: 0; width: 2048px; height: 1160px; overflow: hidden; transform-origin: 0 0; user-select: none; }
 .map-background, #map-overlay { position: absolute; inset: 0; width: 2048px; height: 1160px; }
 .map-background { pointer-events: none; }
 #map-overlay { overflow: hidden; pointer-events: auto; }

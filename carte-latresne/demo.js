@@ -1,4 +1,4 @@
-import { createDemoMotion } from './demo-motion.js?v=2';
+import { createDemoMotion } from './demo-motion.js?v=3';
 
 const stops = [
   { title: 'La vidéo de présentation', duration: 12, video: true,
