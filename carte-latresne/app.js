@@ -1,8 +1,8 @@
 import { renderVerbatims } from './verbatims.js?v=1';
 import { initDemo } from './demo.js?v=10';
-import { roadCounts } from './comptages.js?v=20261208-poles';
+import { roadCounts } from './comptages.js?v=20261208-seleyre';
 import { cyclePaths, isolatedCycleDots } from './pistes-cyclables.js?v=20261207d';
-import { sectorNotes } from './secteurs.js?v=20261208-bulles';
+import { sectorNotes } from './secteurs.js?v=20261208-seleyre';
 
 (() => {
   'use strict';

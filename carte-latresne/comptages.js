@@ -33,6 +33,10 @@ export const counts = {
     site:'D10 · aire de covoiturage, entrées et sorties de Latresne', period:'18 h–18 h 30',
     flows:[['Vers Latresne',252],['En sortie de Latresne',216]]
   },
+  seleyre: {
+    site:'D10 · rond-point de La Seleyre', period:'17 h 30–18 h',
+    flows:[['Vers Latresne',158],['En sortie de Latresne',48]]
+  },
   liaison: {
     site:'Liaison locale · 5 Décembre ↔ Marie Blachère', period:'18 h–18 h 30',
     flows:[['5 Décembre → Marie Blachère',188],['Marie Blachère → 5 Décembre',125]]
@@ -80,7 +84,7 @@ function directionChart(group, {rawOnly=false}={}) {
     ${bars(rows,max,rawOnly?`${format(max)} passages`:'100 %')}</div>`;
 }
 
-const {arcins,arcinsChemin,marieMatin,marieSoir,camblanes,latresne,liaison,cenac} = counts;
+const {arcins,arcinsChemin,marieMatin,marieSoir,camblanes,latresne,seleyre,liaison,cenac} = counts;
 export const roadCounts = {
   d113: `<section class="road-chart"><h3>Passages relevés sur la D113</h3>
     ${directionChart(marieMatin)}
@@ -91,7 +95,8 @@ export const roadCounts = {
     <details class="count-group"><summary>Relevé distinct sur le chemin d’Arcins</summary>${directionChart(arcinsChemin)}</details></section>${link}`,
   d10: `<section class="road-chart"><h3>Passages relevés à l’aire de covoiturage</h3>
     ${directionChart(camblanes)}${directionChart(latresne)}
-    <p class="count-method">Les créneaux à l’aire se chevauchent de 18 h à 18 h 30. Ne pas additionner ces relevés : un même véhicule a pu être compté à plusieurs endroits. Aucun relevé à La Seleyre n’est documenté dans l’onglet Comptage.</p>
+    <p class="count-method">Les créneaux à l’aire se chevauchent de 18 h à 18 h 30. Ne pas additionner ces relevés : un même véhicule a pu être compté à plusieurs endroits.</p>
+    <h3>Passages relevés à La Seleyre</h3>${directionChart(seleyre)}
     <h3>Relevé distinct entre deux ronds-points</h3>${directionChart(liaison)}</section>${link}`,
   d240: `<section class="road-chart"><h3>${cenac.site}</h3>
     <p><strong>${cenac.total.count} voitures</strong> comptées dans les deux sens (${cenac.total.period}).</p></section>${link}`
