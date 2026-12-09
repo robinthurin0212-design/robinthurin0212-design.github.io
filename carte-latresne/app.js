@@ -318,6 +318,13 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
     const label = diagnostic ? 'Diagnostic' : 'Solution';
     const section = diagnostic ? 'diagnostic' : 'solution';
     const href = note.documents[section];
+    const wideIllustration = location.key === 'arcins' && !diagnostic;
+    const illustration = wideIllustration ? `<figure class="popup-photo arcins-illustration">
+      <button type="button" class="arcins-image-zoom" aria-expanded="false" aria-controls="arcins-image-viewport">Agrandir l’illustration</button>
+      <div class="arcins-image-viewport" id="arcins-image-viewport" tabindex="0" role="region" aria-label="Illustration du pôle multimodal d’Arcins">
+        <img src="./assets/arcins-solution.png" width="2048" height="948" alt="Schéma du pôle proposé à Arcins : aire de covoiturage, piste cyclable le long de la D113 et stationnement vélo avec arceaux et abri." decoding="async">
+      </div>
+    </figure>` : '';
     const photos = sectorPhotos[location.key]?.[type] ?? [];
     const images = photos.map(([file, width, height, caption]) =>
       `<figure class="popup-photo">
@@ -325,13 +332,13 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
         <figcaption>${caption}</figcaption>
       </figure>`).join('');
     const body = `${diagnostic ? `<h3>Observations sur la carte</h3><p>${note.observation}</p><h3>Diagnostic</h3>` : ''}
-      <p>${note[type]}</p>
+      ${illustration}<p>${note[type]}</p>
       <div class="popup-actions">
         <a href="${href}" target="_blank" rel="noopener noreferrer">Lire la fiche sur Google Docs</a>
         ${counterpart ? `<button class="related-note" type="button">${diagnostic ? 'Voir la solution' : 'Revoir le diagnostic'}</button>` : ''}
       </div>
       ${images}`;
-    return {kicker:label, title:location.name, body, type, counterpart};
+    return {kicker:label, title:location.name, body, type, counterpart, wideIllustration};
   }
 
   const openSeleyre = makeSeleyreView(scene);
@@ -407,12 +414,22 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
     activeMarker = anchor;
     anchor.setAttribute('aria-expanded', 'true');
     popup.dataset.kind = content.type || '';
+    popup.classList.toggle('popup--wide-illustration', Boolean(content.wideIllustration));
     popupKicker.textContent = content.kicker;
     popupTitle.textContent = content.title;
     pauseVerbatims();
     popupBody.innerHTML = content.body;
     popup.hidden = false;
     popupBody.scrollTop = 0;
+    const zoomImage = $('.arcins-image-zoom', popupBody);
+    zoomImage?.addEventListener('click', () => {
+      const enlarged = zoomImage.getAttribute('aria-expanded') !== 'true';
+      zoomImage.setAttribute('aria-expanded', String(enlarged));
+      zoomImage.textContent = enlarged ? 'Réduire l’illustration' : 'Agrandir l’illustration';
+      const imageViewport = $('#arcins-image-viewport', popupBody);
+      if (!enlarged) imageViewport.scrollTo(0, 0);
+      positionPopup();
+    });
     $('.related-note', popupBody)?.addEventListener('click', event => {
       event.stopPropagation();
       content.counterpart.dispatchEvent(new MouseEvent('click', {bubbles:true}));
