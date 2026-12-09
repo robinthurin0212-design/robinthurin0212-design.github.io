@@ -7,7 +7,7 @@ const [toHub, toMarie] = evening.flows.map(([,n])=>n);
 
 const stops = [
   { title: 'La vidéo de présentation', duration: 12, video: true,
-    lead: 'Pour la voir, clique sur « Revoir la vidéo », en haut à droite.',
+    lead: 'Pour la voir, cliquez sur « Revoir la vidéo », en haut à droite.',
     text: 'Elle s’ouvrira en plein écran et la démo se mettra en pause. Sinon, la carte passe toute seule à l’étape suivante.' },
   { title: 'Les mobilités de Latresne', duration: 13, roads: ['d113','d10','d240'],
     lead: 'Comment entre-t-on dans la commune, et comment en sort-on ?',
