@@ -1,10 +1,8 @@
 const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1});
 export const format = value => number.format(value);
-export const fieldSource = 'https://docs.google.com/document/d/1mKi_tQ0IGwCIGhgpXHdRAqSZUUNJEs37YHNZQm_r36A/edit?tab=t.kuy39nxvto6j';
 export const inseeLatresne = 'https://www.insee.fr/fr/statistiques/8996633?geo=COM-33234';
 export const inseeGironde = 'https://www.insee.fr/fr/statistiques/8996633?geo=DEP-33';
 
-// Raw movements and durations from « Retour terrain Latresne », tab « Comptage ».
 // Do not fill missing times or turn a count of passages into unique vehicles.
 export const counts = {
   arcins: {
@@ -21,7 +19,6 @@ export const counts = {
   },
   marieSoir: {
     site:'Marie Blachère ↔ aire de covoiturage · soir',
-    // Créneau effectif confirmé par Robin ; l’onglet indiquait la plage 17 h 16–17 h 55.
     period:'17 h 25–17 h 55',
     flows:[['Marie Blachère → aire de covoiturage',625],['Aire de covoiturage → Marie Blachère',388]]
   },
@@ -64,7 +61,6 @@ export const commuteModes = [
 export const workplace = [['Dans la commune de résidence',19.5],['Dans une autre commune',80.5]];
 export const sum = group => group.flows.reduce((total,[,n])=>total+n,0);
 export const share = (group,n) => n*100/sum(group);
-const link = `<p class="count-source"><a href="${fieldSource}" target="_blank" rel="noopener noreferrer">Relevés d’origine · Retour terrain Latresne, onglet Comptage</a></p>`;
 
 function bars(rows, max, scaleLabel) {
   return `<div class="count-bars">${rows.map(({label, value, text})=>`
@@ -93,12 +89,12 @@ export const roadCounts = {
     <p class="count-method">Créneau de comptage du soir confirmé par l’équipe : 17 h 25–17 h 55 (30 min). Les relevés du matin et du soir ne suivent pas les mêmes trajets.</p>
     ${directionChart(arcins,{rawOnly:true})}
     <p class="count-method">Sans heure à Arcins, on ne peut pas savoir si les deux sens ont été relevés simultanément ni s’ils recoupent les autres relevés.</p>
-    <details class="count-group"><summary>Relevé distinct sur le chemin d’Arcins</summary>${directionChart(arcinsChemin)}</details></section>${link}`,
+    <details class="count-group"><summary>Relevé distinct sur le chemin d’Arcins</summary>${directionChart(arcinsChemin)}</details></section>`,
   d10: `<section class="road-chart"><h3>Passages relevés à l’aire de covoiturage</h3>
     ${directionChart(camblanes)}${directionChart(latresne)}
     <p class="count-method">Les créneaux à l’aire se chevauchent de 18 h à 18 h 30. Ne pas additionner ces relevés : un même véhicule a pu être compté à plusieurs endroits.</p>
     <h3>Passages relevés à La Seleyre</h3>${directionChart(seleyre)}
-    <h3>Relevé distinct entre deux ronds-points</h3>${directionChart(liaison)}</section>${link}`,
+    <h3>Relevé distinct entre deux ronds-points</h3>${directionChart(liaison)}</section>`,
   d240: `<section class="road-chart"><h3>${cenac.site}</h3>
-    <p><strong>${cenac.total.count} voitures</strong> comptées dans les deux sens (${cenac.total.period}).</p></section>${link}`
+    <p><strong>${cenac.total.count} voitures</strong> comptées dans les deux sens (${cenac.total.period}).</p></section>`
 };

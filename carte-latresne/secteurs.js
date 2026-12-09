@@ -1,4 +1,4 @@
-import { counts, sum } from './comptages.js?v=20261208-seleyre-acces';
+import { counts, sum } from './comptages.js?v=20261209-sans-sources';
 
 export const sectorNotes = {
   aire: {
