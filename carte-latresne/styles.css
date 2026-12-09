@@ -309,10 +309,10 @@ h1 span { color: #327061; font-weight: 400; }
 .count-bar-row strong {text-align:right;white-space:nowrap}
 .count-axis {display:flex;justify-content:space-between;font-size:11px;color:#52605d}
 
-/* Only the Arcins solution uses this wider card and scrollable detail view. */
+/* Proposals with a large illustration use a wider card and scrollable detail view. */
 #popup.popup--wide-illustration { width:min(1060px, calc(100% - 28px)); }
-.popup--wide-illustration .arcins-illustration { margin:2px 0 12px; }
-.arcins-image-zoom {
+.popup--wide-illustration .solution-illustration { margin:2px 0 12px; }
+.solution-image-zoom {
   display:block;
   margin:0 0 7px;
   padding:6px 10px;
@@ -324,17 +324,17 @@ h1 span { color: #327061; font-weight: 400; }
   font-weight:650;
   cursor:pointer;
 }
-.arcins-image-zoom:hover { background:#dcece0; }
-.arcins-image-viewport { border-radius:7px; overflow:hidden; }
-.arcins-image-viewport:focus-visible { outline:2px solid #236657; outline-offset:-2px; }
-.arcins-image-zoom[aria-expanded="true"] + .arcins-image-viewport {
+.solution-image-zoom:hover { background:#dcece0; }
+.solution-image-viewport { border-radius:7px; overflow:hidden; }
+.solution-image-viewport:focus-visible { outline:2px solid #236657; outline-offset:-2px; }
+.solution-image-zoom[aria-expanded="true"] + .solution-image-viewport {
   overflow:auto;
   max-height:56vh;
   max-height:56dvh;
   overscroll-behavior:contain;
   touch-action:pan-x pan-y;
 }
-.arcins-image-zoom[aria-expanded="true"] + .arcins-image-viewport img {
+.solution-image-zoom[aria-expanded="true"] + .solution-image-viewport img {
   width:1536px;
   max-width:none;
 }

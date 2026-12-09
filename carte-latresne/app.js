@@ -73,6 +73,20 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
     }
   };
 
+  const solutionIllustrations = {
+    arcins: {
+      file:'arcins-solution.png', width:2048, height:948,
+      regionLabel:'Illustration du pôle multimodal d’Arcins',
+      alt:'Schéma du pôle proposé à Arcins : aire de covoiturage, piste cyclable le long de la D113 et stationnement vélo avec arceaux et abri.'
+    },
+    seleyre: {
+      file:'seleyre-proposition.png', width:1835, height:844,
+      regionLabel:'Illustration de la proposition à La Seleyre',
+      alt:'Montage des aménagements proposés : chemin piéton, piste cyclable, stationnement de covoiturage, arceaux à vélos et arche à l’entrée du parking.',
+      caption:'Proposition d’aménagement à La Seleyre'
+    }
+  };
+
   const roadStatsPoints = [
     {key:'d113', name:'D113', x:785, y:725},
     {key:'d10', name:'D10', x:922, y:620},
@@ -318,12 +332,14 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
     const label = diagnostic ? 'Diagnostic' : 'Solution';
     const section = diagnostic ? 'diagnostic' : 'solution';
     const href = note.documents[section];
-    const wideIllustration = location.key === 'arcins' && !diagnostic;
-    const illustration = wideIllustration ? `<figure class="popup-photo arcins-illustration">
-      <button type="button" class="arcins-image-zoom" aria-expanded="false" aria-controls="arcins-image-viewport">Agrandir l’illustration</button>
-      <div class="arcins-image-viewport" id="arcins-image-viewport" tabindex="0" role="region" aria-label="Illustration du pôle multimodal d’Arcins">
-        <img src="./assets/arcins-solution.png" width="2048" height="948" alt="Schéma du pôle proposé à Arcins : aire de covoiturage, piste cyclable le long de la D113 et stationnement vélo avec arceaux et abri." decoding="async">
+    const illustrationInfo = !diagnostic ? solutionIllustrations[location.key] : undefined;
+    const wideIllustration = Boolean(illustrationInfo);
+    const illustration = illustrationInfo ? `<figure class="popup-photo solution-illustration">
+      <button type="button" class="solution-image-zoom" aria-expanded="false" aria-controls="solution-image-viewport">Agrandir l’illustration</button>
+      <div class="solution-image-viewport" id="solution-image-viewport" tabindex="0" role="region" aria-label="${illustrationInfo.regionLabel}">
+        <img src="./assets/${illustrationInfo.file}" width="${illustrationInfo.width}" height="${illustrationInfo.height}" alt="${illustrationInfo.alt}" decoding="async">
       </div>
+      ${illustrationInfo.caption ? `<figcaption>${illustrationInfo.caption}</figcaption>` : ''}
     </figure>` : '';
     const photos = sectorPhotos[location.key]?.[type] ?? [];
     const images = photos.map(([file, width, height, caption]) =>
@@ -421,12 +437,12 @@ import { sectorNotes } from './secteurs.js?v=20261208-seleyre-acces';
     popupBody.innerHTML = content.body;
     popup.hidden = false;
     popupBody.scrollTop = 0;
-    const zoomImage = $('.arcins-image-zoom', popupBody);
+    const zoomImage = $('.solution-image-zoom', popupBody);
     zoomImage?.addEventListener('click', () => {
       const enlarged = zoomImage.getAttribute('aria-expanded') !== 'true';
       zoomImage.setAttribute('aria-expanded', String(enlarged));
       zoomImage.textContent = enlarged ? 'Réduire l’illustration' : 'Agrandir l’illustration';
-      const imageViewport = $('#arcins-image-viewport', popupBody);
+      const imageViewport = $('#solution-image-viewport', popupBody);
       if (!enlarged) imageViewport.scrollTo(0, 0);
       positionPopup();
     });
